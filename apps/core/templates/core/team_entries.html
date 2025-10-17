@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Заявки команды - {{ team.team_name }}</title>
+{% endblock %}
+{% block content %}
+    {% if user.is_authenticated %}
+        {% if is_author %}
+            <div class="container mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="text-primary">Заявки в команду "{{ team.team_name }}"</h1>
+                    <div>
+                        {% if request.GET.project_link %}
+                            <a class="btn btn-outline-info me-2" href="{{ request.GET.project_link }}">
+                                <i class="bi bi-arrow-left me-2"></i>Вернуться к проекту
+                            </a>
+                        {% endif %}
+                        {% if project %}
+                            <a class="btn btn-outline-secondary" href="{% url 'core:team_detailed' pk=project.id team_pk=team.id %}">
+                                <i class="bi bi-arrow-left me-2"></i>Вернуться к команде
+                            </a>
+                        {% else %}
+                            <button class="btn btn-outline-secondary" onclick="window.history.back()">
+                                <i class="bi bi-arrow-left me-2"></i>Назад
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if team_entries %}
+                    <!-- Статистика заявок -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-md-3">
+                                            <div class="text-warning fw-bold fs-4">{{ team_entries.paginator.count }}</div>
+                                            <small class="text-muted">Всего заявок</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="text-info fw-bold fs-4">
+                                                {% with pending_count=team_entries.object_list|length %}
+                                                    {{ pending_count }}
+                                                {% endwith %}
+                                            </div>
+                                            <small class="text-muted">На странице</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="text-success fw-bold fs-4">{{ team.team_name }}</div>
+                                            <small class="text-muted">Команда</small>
+                                        </div>
+                                        {% if project %}
+                                        <div class="col-md-3">
+                                            <div class="text-primary fw-bold fs-4">{{ project.project_name|truncatechars:15 }}</div>
+                                            <small class="text-muted">Проект</small>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Список заявок -->
+                    <div class="row">
+                        {% for entry in team_entries %}
+                            <div class="col-12 mb-4">
+                                <div class="card shadow-sm">
+                                    <div class="card-body">
+                                        <div class="row align-items-center">
+                                            <!-- Информация о пользователе -->
+                                            <div class="col-md-6">
+                                                <h5 class="card-title mb-2">
+                                                    <a class="text-decoration-none text-primary"
+                                                       href="{% url 'MyProfile:view_user_profile' entry.user.id %}">
+                                                        <i class="bi bi-person-circle me-2"></i>{{ entry.user.get_name }}
+                                                    </a>
+                                                </h5>
+                                                <small class="text-muted">
+                                                    <i class="bi bi-at me-1"></i>{{ entry.user.username }}
+                                                </small>
+                                            </div>
+
+                                            <!-- Статус - выровнен вправо -->
+                                            <div class="col-md-2 text-end">
+                                                {% if entry.status == 'pen' %}
+                                                    <span class="badge bg-warning text-dark fs-6">{{ entry.get_status_display }}</span>
+                                                {% elif entry.status == 'acc' %}
+                                                    <span class="badge bg-success fs-6">{{ entry.get_status_display }}</span>
+                                                {% elif entry.status == 'den' %}
+                                                    <span class="badge bg-danger fs-6">{{ entry.get_status_display }}</span>
+                                                {% endif %}
+                                            </div>
+
+                                            <!-- Действия - максимально справа -->
+                                            <div class="col-md-4 text-end">
+                                                {% if entry.status == 'pen' %}
+                                                    <a class="btn btn-success btn-sm me-1"
+                                                       href="{% url 'core:team_accept_or_deny_applicant' team.id entry.id 'accepted' %}">
+                                                        <i class="bi bi-check-circle me-1"></i>Принять
+                                                    </a>
+                                                    <a class="btn btn-danger btn-sm"
+                                                       href="{% url 'core:team_accept_or_deny_applicant' team.id entry.id 'denied' %}">
+                                                        <i class="bi bi-x-circle me-1"></i>Отклонить
+                                                    </a>
+                                                {% elif entry.status == 'acc' %}
+                                                    <span class="text-success fw-bold">
+                                                        <i class="bi bi-check-circle me-1"></i>Участник команды
+                                                    </span>
+                                                {% elif entry.status == 'den' %}
+                                                    <a class="btn btn-outline-success btn-sm"
+                                                       href="{% url 'core:team_accept_or_deny_applicant' team.id entry.id 'accepted' %}">
+                                                        <i class="bi bi-arrow-clockwise me-1"></i>Принять обратно
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Пагинация -->
+                    {% if team_entries.has_other_pages %}
+                        <nav aria-label="Навигация по заявкам команды">
+                            <ul class="pagination justify-content-center">
+                                {% if team_entries.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=1{% if request.GET.project_link %}&project_link={{ request.GET.project_link|urlencode }}{% endif %}">Первая</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ team_entries.previous_page_number }}{% if request.GET.project_link %}&project_link={{ request.GET.project_link|urlencode }}{% endif %}">Предыдущая</a>
+                                    </li>
+                                {% endif %}
+
+                                <li class="page-item active">
+                                    <span class="page-link">
+                                        Страница {{ team_entries.number }} из {{ team_entries.paginator.num_pages }}
+                                    </span>
+                                </li>
+
+                                {% if team_entries.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ team_entries.next_page_number }}{% if request.GET.project_link %}&project_link={{ request.GET.project_link|urlencode }}{% endif %}">Следующая</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ team_entries.paginator.num_pages }}{% if request.GET.project_link %}&project_link={{ request.GET.project_link|urlencode }}{% endif %}">Последняя</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    {% endif %}
+
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox fs-1 text-muted mb-3 d-block"></i>
+                        <h4 class="text-muted">Заявок пока нет</h4>
+                        <p class="text-muted">Пока никто не подал заявку на участие в вашей команде.</p>
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="container mt-5">
+                <div class="alert alert-warning text-center">
+                    <i class="bi bi-exclamation-triangle fs-1 mb-3 d-block"></i>
+                    <h4>Доступ ограничен</h4>
+                    <p>Только капитан команды может просматривать заявки.</p>
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="container mt-5">
+            <div class="alert alert-info text-center">
+                <i class="bi bi-person-lock fs-1 mb-3 d-block"></i>
+                <h4>Требуется авторизация</h4>
+                <p>Войдите в систему, чтобы просматривать эту страницу.</p>
+                <a href="{% url 'login' %}" class="btn btn-primary">Войти</a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

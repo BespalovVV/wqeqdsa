@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+<div class="register-container">
+    {% if registration_success %}
+        <!-- Сообщение об успешной регистрации -->
+        <div class="success-message">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert--success">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            <div class="redirect-info">
+                <p>Вы будете автоматически перенаправлены на страницу входа через 5 секунд.</p>
+            </div>
+        </div>
+        <script>
+            setTimeout(function() {
+                window.location.href = "{% url 'core:login' %}";
+            }, 5000);
+        </script>
+    {% else %}
+        <!-- Форма регистрации -->
+        <div class="register-card">
+            <div class="register-header">
+                <h2 class="register-title">Регистрация</h2>
+            </div>
+
+            <div class="register-body">
+                <form method="POST" class="register-form">
+                    {% csrf_token %}
+
+                    <!-- Поля формы -->
+                    <div class="form-group">
+                        {{ register_form.username.label_tag }}
+                        {{ register_form.username }}
+                        {% if register_form.username.errors %}
+                            <div class="form-error">{{ register_form.username.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        {{ register_form.email.label_tag }}
+                        {{ register_form.email }}
+                        {% if register_form.email.errors %}
+                            <div class="form-error">{{ register_form.email.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        {{ register_form.password1.label_tag }}
+                        {{ register_form.password1 }}
+                        {% if register_form.password1.errors %}
+                            <div class="form-error">{{ register_form.password1.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        {{ register_form.password2.label_tag }}
+                        {{ register_form.password2 }}
+                        {% if register_form.password2.errors %}
+                            <div class="form-error">{{ register_form.password2.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Кнопка регистрации -->
+                    <div class="form-actions">
+                        <button type="submit" class="button button--primary button--full">
+                            <svg class="button-icon" viewBox="0 0 24 24">
+                                <path d="M15,14C12.33,14 7,15.33 7,18V20H23V18C23,15.33 17.67,14 15,14M6,10V7H4V10H1V12H4V15H6V12H9V10M15,12A4,4 0 0,0 19,8A4,4 0 0,0 15,4A4,4 0 0,0 11,8A4,4 0 0,0 15,12Z"/>
+                            </svg>
+                            Зарегистрироваться
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Ссылка на вход -->
+                <div class="register-links">
+                    <div class="links-container">
+                        <p class="links-text">Уже есть аккаунт?</p>
+                        <a href="{% url 'core:login' %}" class="link">
+                            Войти в систему
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.register-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    padding: 2rem 1rem;
+    background-color: #f8f9fa;
+}
+
+.register-card {
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.register-header {
+    background-color: #6266B5;
+    padding: 2rem;
+    text-align: center;
+}
+
+.register-title {
+    color: white;
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 600;
+}
+
+.register-body {
+    padding: 2rem;
+}
+
+.register-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-group label {
+    font-weight: 500;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.form-group input {
+    padding: 0.75rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 1rem;
+    background-color: #f9f3a9;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #6266B5;
+    box-shadow: 0 0 0 2px rgba(98, 102, 181, 0.2);
+}
+
+.form-error {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.form-error ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.form-actions {
+    margin-top: 1rem;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.875rem 1.5rem;
+    border-radius: 6px;
+    font-weight: 500;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.button--primary {
+    background-color: #6266B5;
+    color: white;
+}
+
+.button--primary:hover {
+    background-color: #52559e;
+}
+
+.button--full {
+    width: 100%;
+}
+
+.button-icon {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+.register-links {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #eee;
+    text-align: center;
+}
+
+.links-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.links-text {
+    color: #666;
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.link {
+    color: #6266B5;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.link:hover {
+    color: #4a4e9c;
+    text-decoration: underline;
+}
+
+/* Success Message Styles */
+.success-message {
+    max-width: 480px;
+    width: 100%;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    padding: 2rem;
+    text-align: center;
+}
+
+.redirect-info {
+    margin-top: 1rem;
+    color: #666;
+}
+
+.redirect-info p {
+    margin: 0;
+}
+
+/* Alert Styles */
+.alert {
+    padding: 1rem;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+    border-left: 4px solid;
+}
+
+.alert--success {
+    background-color: rgba(40, 167, 69, 0.1);
+    border-left-color: #28a745;
+    color: #155724;
+}
+
+.alert--info {
+    background-color: rgba(23, 162, 184, 0.1);
+    border-left-color: #17a2b8;
+    color: #0c5460;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+    .register-container {
+        padding: 1rem;
+    }
+    
+    .register-card,
+    .success-message {
+        margin: 0;
+    }
+    
+    .register-header {
+        padding: 1.5rem;
+    }
+    
+    .register-body {
+        padding: 1.5rem;
+    }
+    
+    .register-title {
+        font-size: 1.5rem;
+    }
+}
+</style>
+{% endblock %}

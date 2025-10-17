@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Заявки на регистрацию{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h2 class="text-center mb-4">Заявки на регистрацию</h2>
+                    
+                    <!-- Счетчик заявок -->
+                    <div class="alert alert-info text-center mb-4">
+                        <h5 class="mb-0">
+                            Всего заявок: <span class="badge bg-primary">{{ total_requests }}</span>
+                            {% if paginator.num_pages > 1 %}
+                                | Страница {{ pending_users.number }} из {{ paginator.num_pages }}
+                            {% endif %}
+                        </h5>
+                    </div>
+
+                    <!-- Сообщения -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if pending_users %}
+                        <!-- Таблица заявок -->
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead style="background-color: #f8f9fa;">
+                                    <tr>
+                                        <th scope="col" class="fw-bold">Пользователь</th>
+                                        <th scope="col" class="fw-bold">Email</th>
+                                        <th scope="col" class="fw-bold">Дата регистрации</th>
+                                        <th scope="col" class="fw-bold text-center">Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for user in pending_users %}
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center me-3"
+                                                         style="width: 40px; height: 40px; color: white;">
+                                                        {{ user.username|first|upper }}
+                                                    </div>
+                                                    <strong>{{ user.username }}</strong>
+                                                </div>
+                                            </td>
+                                            <td>{{ user.email }}</td>
+                                            <td>
+                                                <small class="text-muted">{{ user.date_joined|date:"d.m.Y" }}</small><br>
+                                                <small class="text-muted">{{ user.date_joined|time:"H:i" }}</small>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex justify-content-center gap-2">
+                                                    <!-- Кнопка принятия -->
+                                                    <form method="post" action="{% url 'core:approve_user' user.id %}" class="d-inline">
+                                                        {% csrf_token %}
+                                                        <button type="submit"
+                                                                class="btn btn-success btn-sm px-3"
+                                                                onclick="return confirm('Активировать пользователя {{ user.username }}?')"
+                                                                title="Принять заявку">
+                                                            <i class="bi bi-check-circle me-1"></i>Принять
+                                                        </button>
+                                                    </form>
+
+                                                    <!-- Кнопка отклонения -->
+                                                    <form method="post" action="{% url 'core:reject_user' user.id %}" class="d-inline">
+                                                        {% csrf_token %}
+                                                        <button type="submit"
+                                                                class="btn btn-danger btn-sm px-3"
+                                                                onclick="return confirm('Отклонить заявку пользователя {{ user.username }}?\n\nВНИМАНИЕ: Аккаунт будет полностью удален из системы!')"
+                                                                title="Отклонить заявку">
+                                                            <i class="bi bi-x-circle me-1"></i>Отклонить
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Пагинация -->
+                        {% if paginator.num_pages > 1 %}
+                            <nav aria-label="Навигация по страницам">
+                                <ul class="pagination justify-content-center mt-4">
+                                    <!-- Первая страница -->
+                                    {% if pending_users.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page=1" aria-label="Первая">
+                                                <span aria-hidden="true">&laquo;&laquo;</span>
+                                            </a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ pending_users.previous_page_number }}" aria-label="Предыдущая">
+                                                <span aria-hidden="true">&laquo;</span>
+                                            </a>
+                                        </li>
+                                    {% endif %}
+
+                                    <!-- Номера страниц -->
+                                    {% for num in paginator.page_range %}
+                                        {% if num == pending_users.number %}
+                                            <li class="page-item active">
+                                                <span class="page-link">{{ num }}</span>
+                                            </li>
+                                        {% elif num > pending_users.number|add:'-3' and num < pending_users.number|add:'3' %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    <!-- Последняя страница -->
+                                    {% if pending_users.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ pending_users.next_page_number }}" aria-label="Следующая">
+                                                <span aria-hidden="true">&raquo;</span>
+                                            </a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ paginator.num_pages }}" aria-label="Последняя">
+                                                <span aria-hidden="true">&raquo;&raquo;</span>
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+
+                            <!-- Информация о пагинации -->
+                            <div class="text-center text-muted mt-3">
+                                <small>
+                                    Показано {{ pending_users.start_index }}–{{ pending_users.end_index }}
+                                    из {{ total_requests }} заявок
+                                </small>
+                            </div>
+                        {% endif %}
+
+                    {% else %}
+                        <!-- Пустое состояние -->
+                        <div class="text-center py-5">
+                            <div class="mb-4">
+                                <i class="bi bi-inbox" style="font-size: 4rem; color: #6c757d;"></i>
+                            </div>
+                            <h4 class="text-muted">Нет заявок на рассмотрение</h4>
+                            <p class="text-muted">В данный момент нет пользователей, ожидающих активации аккаунта.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

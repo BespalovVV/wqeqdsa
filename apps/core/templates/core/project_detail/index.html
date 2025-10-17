@@ -1,0 +1,501 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}
+    <title>{{ project.project_name }} - Детали проекта</title>
+{% endblock %}
+{% block content %}
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <article class="project-container">
+        <!-- Main Project Information -->
+        <section class="project-header">
+            <h1>{{ project.project_name }}</h1>
+            
+            <div class="project-meta">
+                <span class="project-tag event-type">{{ project.event_type }}</span>
+                <span class="project-tag direction-type">{{ project.direction_type }}</span>
+                <span class="project-tag status-act">
+                    {{ project.get_project_status_display }}
+                </span>
+            </div>
+            
+            <p class="project-description">{{ project.project_info }}</p>
+        </section>
+
+        <div class="project-layout">
+            <!-- Main Content Column -->
+            <div class="project-main">
+                <!-- Skills Section -->
+                <section class="project-section">
+                    <h2>Навыки для участия:</h2>
+                    <div class="skills-container">
+                        {% for skill in project.project_skills.all %}
+                            <span class="skill-tag">{{ skill.name }}</span>
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <!-- Authors and Timeline -->
+                <section class="project-details-grid">
+                    <div class="detail-block">
+                        <h3>Авторы:</h3>
+                        <div class="authors-list">
+                            {% for author in project.project_authors.all %}
+                                <a href="{% url 'MyProfile:view_user_profile' author.id %}" class="author-tag">
+                                    {{ author.get_name }}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="detail-block">
+                        <h3>Сроки:</h3>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <svg class="timeline-icon" viewBox="0 0 24 24">
+                                    <path d="M19,4H17V3H15V4H9V3H7V4H5A2,2 0 0,0 3,6V20A2,2 0 0,0 5,22H19A2,2 0 0,0 21,20V6A2,2 0 0,0 19,4M19,20H5V9H19V20M12,13H7V18H12V13Z"/>
+                                </svg>
+                                <span>Начало: {{ project.project_start|date:"d.m.Y H:i" }}</span>
+                            </div>
+                            <div class="timeline-item">
+                                <svg class="timeline-icon" viewBox="0 0 24 24">
+                                    <path d="M19,4H17V3H15V4H9V3H7V4H5A2,2 0 0,0 3,6V20A2,2 0 0,0 5,22H19A2,2 0 0,0 21,20V6A2,2 0 0,0 19,4M19,20H5V9H19V20M12,13H7V18H12V13Z"/>
+                                </svg>
+                                <span>Конец: {{ project.project_end|date:"d.m.Y H:i" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Team Settings -->
+                <section class="project-details-grid">
+                    <div class="detail-block">
+                        <h3>Настройки команд:</h3>
+                        <div class="team-setting {{ project.team_creation_mode }}">
+                            {% if project.team_creation_mode == 'author_only' %}
+                                Только авторы создают команды
+                            {% else %}
+                                Участники создают команды
+                            {% endif %}
+                        </div>
+                        <div class="team-meta">
+                            Максимум участников: {{ project.maximum_members_in_team }}
+                        </div>
+                    </div>
+                    
+                    <div class="detail-block">
+                        <h3>Статистика:</h3>
+                        <div class="stats">
+                            <div class="stat-item">
+                                <svg class="stat-icon" viewBox="0 0 24 24">
+                                    <path d="M16,13C15.71,13 15.38,13 15.03,13.05C16.19,13.89 17,15 17,16.5V19H23V16.5C23,14.17 18.33,13 16,13M8,13C5.67,13 1,14.17 1,16.5V19H15V16.5C15,14.17 10.33,13 8,13M8,11A3,3 0 0,0 11,8A3,3 0 0,0 8,5A3,3 0 0,0 5,8A3,3 0 0,0 8,11M16,11A3,3 0 0,0 19,8A3,3 0 0,0 16,5A3,3 0 0,0 13,8A3,3 0 0,0 16,11Z"/>
+                                </svg>
+                                <span>Участников: {{ project.project_participants.count }}</span>
+                            </div>
+                            <div class="stat-item">
+                                <svg class="stat-icon" viewBox="0 0 24 24">
+                                    <path d="M5,3H19A2,2 0 0,1 21,5V19A2,2 0 0,1 19,21H5A2,2 0 0,1 3,19V5A2,2 0 0,1 5,3M12,5A7,7 0 0,0 5,12A7,7 0 0,0 12,19A7,7 0 0,0 19,12A7,7 0 0,0 12,5Z"/>
+                                </svg>
+                                <span>Команд: {{ project.project_teams.count }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Action Buttons -->
+                <section class="project-actions">
+                    {% if is_author %}
+                        <div class="action-buttons">
+                            <a class="button button--secondary" href="{% url 'core:check_applicants_for_project' project.id %}">
+                                Заявки проекта
+                            </a>
+                            <a class="button button--secondary" href="{% url 'core:look_participants_of_project' project.id %}">
+                                Участники проекта
+                            </a>
+                            <a class="button button--secondary" href="{% url 'core:manage_project_authors' project.id %}">
+                                Управление авторами
+                            </a>
+                            
+                            {% if project.project_status in 'active_work,evaluation' %}
+                            <a class="button button--secondary" href="{% url 'core:project_work_cards_list' project.id %}">
+                                Работы участников
+                            </a>
+                            {% endif %}
+                            
+                            {% if project.project_status == 'evaluation' %}
+                                {% if not project.verification_request %}
+                                    <a class="button button--secondary" href="{% url 'core:submit_verification' project.id %}">
+                                        Отправить на верификацию
+                                    </a>
+                                {% else %}
+                                    <span class="status-badge">
+                                        {{ project.verification_request.get_status_display }}
+                                    </span>
+                                {% endif %}
+                            {% endif %}
+                            
+                            {% if can_change_status %}
+                            <a class="button button--secondary" href="{% url 'core:change_project_status' project.id %}">
+                                Изменить статус
+                            </a>
+                            {% endif %}
+                            
+                            <a class="button button--secondary" href="{% url 'core:project_teams' project.id %}">
+                                Управление командами
+                            </a>
+                        </div>
+                    {% else %}
+                        {% if already_entered %}
+                            {% if project_entry.status == 'pen' %}
+                                <div class="alert warning">
+                                    <strong>Вы подали заявку на вступление в этот проект</strong>
+                                </div>
+                            {% elif project_entry.status == 'acc' %}
+                                <div class="alert success">
+                                    <strong>Заявка одобрена</strong>
+                                </div>
+                                
+                                <div class="team-info">
+                                    <strong>Ваша команда:</strong>
+                                    {% if team %}
+                                        <a class="button outline-primary" href="{% url 'core:team_detailed' project.id team.id %}?project_link={% url 'core:project_detail' project.id %}">
+                                            {{ team.team_name }}
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">У вас пока нет команды</span>
+                                        <a class="button outline-success" href="{% url 'core:project_teams' project.id %}">
+                                            Найти команду
+                                        </a>
+                                    {% endif %}
+                                </div>
+
+                                {% if team and project.project_status in 'active_work,evaluation' %}
+                                <div class="work-card-button">
+                                    <a class="button outline-success" href="{% url 'core:my_work_card' project.id team.id %}">
+                                        Моя работа в проекте
+                                    </a>
+                                </div>
+                                {% endif %}
+
+                                {% if project.team_creation_mode == 'participants' and not team %}
+                                <div class="create-team-button">
+                                    <a class="button success" href="{% url 'core:project_teams_create' project.id %}">
+                                        Создать команду
+                                    </a>
+                                </div>
+                                {% endif %}
+                            {% elif project_entry.status == 'den' %}
+                                <div class="alert danger">
+                                    <strong>Заявка отклонена</strong>
+                                </div>
+                            {% endif %}
+                        {% elif user.is_authenticated %}
+                            {% if project.project_status == 'recruitment' %}
+                                <a class="button primary" href="{% url 'core:enter_the_project_view' project.id %}">
+                                    Подать заявку на участие
+                                </a>
+                            {% else %}
+                                <div class="alert info">
+                                    {% if project.project_status == 'acc' %}
+                                        Проект принят, но набор участников еще не начался.
+                                    {% elif project.project_status == 'team_formation' %}
+                                        Проект находится в стадии формирования команд.
+                                    {% elif project.project_status == 'active_work' %}
+                                        Проект находится в стадии активной работы.
+                                    {% elif project.project_status == 'evaluation' %}
+                                        Проект находится в стадии подведения итогов.
+                                    {% elif project.project_status == 'fin' %}
+                                        Проект завершен.
+                                    {% else %}
+                                        Подача заявок в данный момент недоступна.
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="alert info">
+                                {% if project.project_status == 'recruitment' %}
+                                    Чтобы подать заявку, <a href="{% url 'core:login' %}">войдите</a>
+                                {% else %}
+                                    Набор участников в данный проект завершен.
+                                    <a href="{% url 'core:login' %}">Войдите</a>, чтобы просматривать другие проекты.
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                    
+                    {% if project.project_status == 'fin' %}
+                    <div class="results-button">
+                        <a class="button outline-success" href="{% url 'core:public_project_results' project.id %}">
+                            Результаты проекта
+                        </a>
+                    </div>
+                    {% endif %}
+                </section>
+
+                <div class="project-footer">
+                    Опубликовано: {{ project.pub_date|date:"d.m.Y H:i" }}
+                </div>
+            </div>
+
+            <!-- Announcements Sidebar -->
+            <div class="project-sidebar">
+                <div class="sidebar-card">
+                    <div class="sidebar-header">
+                        <h2>Объявления</h2>
+                    </div>
+                    
+                    {% if user.is_authenticated %}
+                        <div class="announcements-list">
+                            {% if project.projectnotice_set.all %}
+                                {% for notice in project.projectnotice_set.all %}
+                                    <div class="announcement">
+                                        <div class="announcement-header">
+                                            <strong>{{ notice.user.get_name }}</strong>
+                                            <span>{{ notice.pub_datetime|date:"d.m.Y H:i" }}</span>
+                                        </div>
+                                        <p>{{ notice.notice_text }}</p>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="empty-state">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M12,2A2,2 0 0,1 14,4A2,2 0 0,1 12,6A2,2 0 0,1 10,4A2,2 0 0,1 12,2M10.5,7H13.5A2,2 0 0,1 15.5,9V14.5H14V22H10V14.5H8.5V9A2,2 0 0,1 10.5,7Z"/>
+                                    </svg>
+                                    <p>Пока нет объявлений</p>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {% if is_author %}
+                        <div class="announcement-form">
+                            <form action="{% url 'core:project_send_notice' project.id %}" method="post">
+                                {% csrf_token %}
+                                <textarea name="notice_text" placeholder="Написать новое объявление..."></textarea>
+                                <button type="submit" class="button button--primary">
+                                    Опубликовать
+                                </button>
+                                <textarea style="display: none;" name="user_id">1</textarea>
+                            </form>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="empty-state locked">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"/>
+                            </svg>
+                            <p>Войдите, чтобы видеть объявления</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if project_entry.status == 'acc' or is_author %}
+        <!-- Project Chat -->
+        <section class="project-chat">
+        <div class="chat-tabs">
+            <button id="general_chat_button" class="active" onclick="openChatGroup('general')">
+                Общий чат
+            </button>
+            {% if team %}
+            <button id="team_chat_button" onclick="openChatGroup('team')">
+                Чат команды
+            </button>
+            {% endif %}
+        </div>
+        
+        <div class="chat-messages-container">
+            <!-- General Chat -->
+            <div id="general-messages" class="chat-messages active">
+                <div id="general-messages-container">
+                    {% if general_messages %}
+                        {% for message in general_messages %}
+                            <div class="message">
+                                <div class="message-header">
+                                    <strong>{{ message.user.get_name }}</strong>
+                                    <span>{{ message.pub_datetime|date:"d.m.Y H:i" }}</span>
+                                </div>
+                                <p>{{ message.message_text }}</p>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12,3C17.5,3 22,6.58 22,11C22,15.42 17.5,19 12,19C10.76,19 9.57,18.82 8.47,18.5C5.55,21 2,21 2,21C4.33,18.67 4.7,17.1 4.75,16.5C3.05,15.07 2,13.13 2,11C2,6.58 6.5,3 12,3Z"/>
+                            </svg>
+                            <p>Тут пока нет сообщений</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Team Chat -->
+            {% if team %}
+            <div id="team-messages" class="chat-messages">
+                <div id="team-messages-container">
+                    {% if team.teamchatmessage_set.all %}
+                        {% for message in team.teamchatmessage_set.all %}
+                            <div class="message">
+                                <div class="message-header">
+                                    <strong>{{ message.user.get_name }}</strong>
+                                    <span>{{ message.pub_datetime|date:"d.m.Y H:i" }}</span>
+                                </div>
+                                <p>{{ message.message_text }}</p>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12,3C17.5,3 22,6.58 22,11C22,15.42 17.5,19 12,19C10.76,19 9.57,18.82 8.47,18.5C5.55,21 2,21 2,21C4.33,18.67 4.7,17.1 4.75,16.5C3.05,15.07 2,13.13 2,11C2,6.58 6.5,3 12,3Z"/>
+                            </svg>
+                            <p>Сообщений в команде пока нет</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="chat-input-container">
+            <form id="send_message_form" method="post">
+                {% csrf_token %}
+                <div class="input-group">
+                    <textarea name="message_text" placeholder="Написать сообщение..." id="chatbox" rows="1"></textarea>
+                    <button type="button" onclick="sendMessageAjax()" class="send-button">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M2,21L23,12L2,3V10L17,12L2,14V21Z"/>
+                        </svg>
+                    </button>
+                </div>
+                <input type="hidden" name="user_id" value="1">
+            </form>
+        </div>
+    </section>
+        {% endif %}
+
+        {% if error_message %}
+            <div class="alert danger">{{ error_message }}</div>
+        {% endif %}
+    </article>
+
+    <script>
+        {% if project_entry.status == 'acc' or is_author %}
+        var chat_groups = {
+            'general': {
+                element: document.getElementById("general-messages"),
+                container: document.getElementById("general-messages-container"),
+                receive_url: "{% url 'core:ajax_get_messages' project.id 'general' %}",
+                send_url: "{% url 'core:project_send_message' project.id 'general' %}"
+            },
+            {% if team %}
+            'team': {
+                element: document.getElementById("team-messages"),
+                container: document.getElementById("team-messages-container"),
+                receive_url: "{% url 'core:ajax_get_messages' project.id team.id %}",
+                send_url: "{% url 'core:project_send_message' project.id team.id %}"
+            }
+            {% endif %}
+        };
+
+        var active_chat = 'general';
+
+        function getMessagesGeneral(chosen_channel) {
+            var chat = chat_groups[chosen_channel];
+            var doScroll = chat.container.scrollTop + chat.container.clientHeight >= chat.container.scrollHeight - 50;
+            
+            $.getJSON(chat.receive_url, function(rowz) {
+                chat.container.innerHTML = '';
+                
+                if (rowz.length === 0) {
+                    chat.container.innerHTML = `
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12,3C17.5,3 22,6.58 22,11C22,15.42 17.5,19 12,19C10.76,19 9.57,18.82 8.47,18.5C5.55,21 2,21 2,21C4.33,18.67 4.7,17.1 4.75,16.5C3.05,15.07 2,13.13 2,11C2,6.58 6.5,3 12,3Z"/>
+                            </svg>
+                            <p>${chosen_channel === 'general' ? 'Тут пока нет сообщений' : 'Сообщений в команде пока нет'}</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                for (var i = 0; i < rowz.length; i++) {
+                    var line = rowz[i];
+                    var messageDiv = document.createElement('div');
+                    messageDiv.className = 'message';
+                    messageDiv.innerHTML = `
+                        <div class="message-header">
+                            <strong>${line[0]}</strong>
+                            <span>${line[3]}</span>
+                        </div>
+                        <p>${line[2]}</p>
+                    `;
+                    chat.container.appendChild(messageDiv);
+                }
+                
+                if (doScroll) {
+                    chat.container.scrollTop = chat.container.scrollHeight;
+                }
+                
+                setTimeout(getMessagesGeneral, 2000, chosen_channel);
+            }).fail(function() {
+                setTimeout(getMessagesGeneral, 2000, chosen_channel);
+            });
+        }
+
+        function sendMessageAjax() {
+            var chat = chat_groups[active_chat];
+            var textbox = document.getElementById("chatbox");
+            var data = textbox.value.trim();
+            
+            if (data === '') return;
+
+            var CSRFtoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            
+            $.post(chat.send_url, {
+                message_text: data,
+                csrfmiddlewaretoken: CSRFtoken
+            }, function(response) {
+                textbox.value = "";
+                chat.container.scrollTop = chat.container.scrollHeight;
+            });
+            
+            // Clear the input field
+            textbox.value = "";
+        }
+
+        // Send message on Enter (without Shift)
+        document.getElementById('chatbox').addEventListener('keypress', function(e) {
+            if (e.which === 13 && !e.shiftKey) {
+                e.preventDefault();
+                sendMessageAjax();
+            }
+        });
+
+        function openChatGroup(group) {
+            // Switch active tab
+            document.querySelectorAll('.chat-tabs button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`${group}_chat_button`).classList.add('active');
+
+            // Switch chat content
+            Object.keys(chat_groups).forEach(key => {
+                chat_groups[key].element.classList.remove('active');
+            });
+            chat_groups[group].element.classList.add('active');
+            
+            active_chat = group;
+            chat_groups[group].container.scrollTop = chat_groups[group].container.scrollHeight;
+        }
+        {% endif %}
+        
+        $(document).ready(function() {
+            $.ajaxSetup({cache: false});
+            {% if project_entry.status == 'acc' or is_author %}
+                getMessagesGeneral('general');
+                {% if team %}
+                    getMessagesGeneral('team');
+                {% endif %}
+            {% endif %}
+        });
+    </script>
+{% endblock %}

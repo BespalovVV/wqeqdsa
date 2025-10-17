@@ -1,0 +1,517 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>{{ project.project_name }} - Детали проекта</title>
+{% endblock %}
+{% block content %}
+    <article>
+        <div class="container-fluid py-4">
+            <div class="row">
+                <!-- Основная информация о проекте -->
+                <div class="col-lg-8 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h1 class="card-title display-6 mb-3">{{ project.project_name }}</h1>
+
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <span class="badge bg-primary">{{ project.event_type }}</span>
+                                <span class="badge bg-secondary">{{ project.direction_type }}</span>
+                                <span class="badge bg-{% if project.project_status == 'fin' %}success{% elif project.project_status == 'active_work' %}info{% else %}warning{% endif %}">
+                                    {{ project.get_project_status_display }}
+                                </span>
+                            </div>
+
+                            <div class="mb-4">
+                                <p class="lead">{{ project.project_info }}</p>
+                            </div>
+
+                            <div class="mb-3">
+                                <h5 class="mb-2">Навыки для участия:</h5>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for skill in project.project_skills.all %}
+                                        <span class="badge bg-info text-dark">{{ skill.name }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <h5>Авторы:</h5>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        {% for author in project.project_authors.all %}
+                                            <a href="{% url 'MyProfile:view_user_profile' author.id %}" class="text-decoration-none">
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="bi bi-star me-1"></i>{{ author.get_name }}
+                                                </span>
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5>Сроки:</h5>
+                                    <div class="text-muted">
+                                        <i class="bi bi-calendar-event me-2"></i>Начало: {{ project.project_start|date:"d.m.Y H:i" }}<br>
+                                        <i class="bi bi-calendar-x me-2"></i>Конец: {{ project.project_end|date:"d.m.Y H:i" }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Настройки команд -->
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <h5>Настройки команд:</h5>
+                                    <div class="mb-2">
+                                        <span class="badge bg-{% if project.team_creation_mode == 'author_only' %}primary{% else %}success{% endif %}">
+                                            {% if project.team_creation_mode == 'author_only' %}
+                                                Только авторы создают команды
+                                            {% else %}
+                                                Участники создают команды
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    <small class="text-muted">
+                                        Максимум участников в команде: {{ project.maximum_members_in_team }}
+                                    </small>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5>Статистика:</h5>
+                                    <div class="text-muted">
+                                        <i class="bi bi-people me-2"></i>Участников: {{ project.project_participants.count }}<br>
+                                        <i class="bi bi-diagram-3 me-2"></i>Команд: {{ project.project_teams.count }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                {% if is_author %}
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a class="btn btn-primary" href="{% url 'core:check_applicants_for_project' project.id %}">
+                                            <i class="bi bi-person-plus me-1"></i>Заявки проекта
+                                        </a>
+                                        <a class="btn btn-secondary" href="{% url 'core:look_participants_of_project' project.id %}">
+                                            <i class="bi bi-people me-1"></i>Участники проекта
+                                        </a>
+                                        <!-- Кнопка управления авторами -->
+                                        <a class="btn btn-warning" href="{% url 'core:manage_project_authors' project.id %}">
+                                            <i class="bi bi-star me-1"></i>Управление авторами
+                                        </a>
+                                        <!-- Кнопка просмотра работ участников -->
+                                        {% if project.project_status in 'active_work,evaluation' %}
+                                        <a class="btn btn-outline-info" href="{% url 'core:project_work_cards_list' project.id %}">
+                                            <i class="bi bi-clipboard-data me-1"></i>Работы участников
+                                        </a>
+                                        {% endif %}
+                                        <!-- Кнопка отправки на верификацию -->
+                                        {% if project.project_status == 'evaluation' %}
+                                            {% if not project.verification_request %}
+                                                <a class="btn btn-success" href="{% url 'core:submit_verification' project.id %}">
+                                                    <i class="bi bi-send me-1"></i>Отправить на верификацию
+                                                </a>
+                                            {% else %}
+                                                <span class="badge bg-info fs-6">
+                                                    <i class="bi bi-clock me-1"></i>{{ project.verification_request.get_status_display }}
+                                                </span>
+                                            {% endif %}
+                                        {% endif %}
+                                        <!-- Кнопка изменения статуса -->
+                                        {% if can_change_status %}
+                                        <a class="btn btn-info" href="{% url 'core:change_project_status' project.id %}">
+                                            <i class="bi bi-arrow-right-circle me-1"></i>Изменить статус
+                                        </a>
+                                        {% endif %}
+                                        <!-- Кнопка управления командами -->
+                                        <a class="btn btn-outline-primary" href="{% url 'core:project_teams' project.id %}">
+                                            <i class="bi bi-diagram-3 me-1"></i>Управление командами
+                                        </a>
+                                    </div>
+                                {% else %}
+                                    {% if already_entered %}
+                                        {% if project_entry.status == 'pen' %}
+                                            <div class="alert alert-warning">
+                                                <i class="bi bi-clock me-2"></i>
+                                                Статус заявки: <strong>Вы подали заявку на вступление в этот проект</strong>
+                                            </div>
+                                        {% elif project_entry.status == 'acc' %}
+                                            <div class="alert alert-success">
+                                                <i class="bi bi-check-circle me-2"></i>
+                                                Статус заявки: <strong>Заявка одобрена</strong>
+                                            </div>
+                                            <div class="mt-2">
+                                                <strong>Ваша команда:</strong>
+                                                {% if team %}
+                                                    <a class="btn btn-sm btn-outline-primary ms-2" href="{% url 'core:team_detailed' project.id team.id %}?project_link={% url 'core:project_detail' project.id %}">
+                                                        <i class="bi bi-people me-1"></i>{{ team.team_name }}
+                                                    </a>
+                                                {% else %}
+                                                    <span class="text-muted">У вас пока нет команды</span>
+                                                    <a class="btn btn-sm btn-outline-success ms-2" href="{% url 'core:project_teams' project.id %}">
+                                                        <i class="bi bi-search me-1"></i>Найти команду
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+
+                                            <!-- Кнопка для работы с карточкой проделанной работы -->
+                                            {% if team and project.project_status in 'active_work,evaluation' %}
+                                            <div class="mt-3">
+                                                <a class="btn btn-outline-success" href="{% url 'core:my_work_card' project.id team.id %}">
+                                                    <i class="bi bi-card-text me-1"></i>Моя работа в проекте
+                                                </a>
+                                            </div>
+                                            {% endif %}
+
+                                            <!-- Показываем кнопку создания команды для участников -->
+                                            {% if project.team_creation_mode == 'participants' and not team %}
+                                            <div class="mt-2">
+                                                <a class="btn btn-sm btn-success" href="{% url 'core:project_teams_create' project.id %}">
+                                                    <i class="bi bi-plus-circle me-1"></i>Создать команду
+                                                </a>
+                                            </div>
+                                            {% endif %}
+                                        {% elif project_entry.status == 'den' %}
+                                            <div class="alert alert-danger">
+                                                <i class="bi bi-x-circle me-2"></i>
+                                                Статус заявки: <strong>Заявка отклонена</strong>
+                                            </div>
+                                        {% endif %}
+                                    {% elif user.is_authenticated %}
+                                        <!-- Проверяем статус проекта для подачи заявки -->
+                                        {% if project.project_status == 'recruitment' %}
+                                            <a class="btn btn-primary" href="{% url 'core:enter_the_project_view' project.id %}">
+                                                <i class="bi bi-person-plus me-1"></i>Подать заявку на участие
+                                            </a>
+                                        {% else %}
+                                            <div class="alert alert-info">
+                                                <i class="bi bi-info-circle me-2"></i>
+                                                {% if project.project_status == 'acc' %}
+                                                    Проект принят, но набор участников еще не начался.
+                                                {% elif project.project_status == 'team_formation' %}
+                                                    Проект находится в стадии формирования команд.
+                                                {% elif project.project_status == 'active_work' %}
+                                                    Проект находится в стадии активной работы.
+                                                {% elif project.project_status == 'evaluation' %}
+                                                    Проект находится в стадии подведения итогов.
+                                                {% elif project.project_status == 'fin' %}
+                                                    Проект завершен.
+                                                {% else %}
+                                                    Подача заявок в данный момент недоступна.
+                                                {% endif %}
+                                            </div>
+                                        {% endif %}
+                                    {% else %}
+                                        <div class="alert alert-info">
+                                            <i class="bi bi-info-circle me-2"></i>
+                                            {% if project.project_status == 'recruitment' %}
+                                                Чтобы подать заявку, <a class="alert-link" href="{% url 'core:login' %}">войдите</a>
+                                            {% else %}
+                                                Набор участников в данный проект завершен.
+                                                <a class="alert-link" href="{% url 'core:login' %}">Войдите</a>, чтобы просматривать другие проекты.
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+
+                            <!-- Кнопка просмотра результатов для завершенных проектов -->
+                            {% if project.project_status == 'fin' %}
+                                <div class="mt-3">
+                                    <a class="btn btn-outline-success" href="{% url 'core:public_project_results' project.id %}">
+                                        <i class="bi bi-trophy me-1"></i>Результаты проекта
+                                    </a>
+                                </div>
+                            {% endif %}
+
+                            <div class="text-muted small mt-4">
+                                <i class="bi bi-clock"></i> Опубликовано: {{ project.pub_date|date:"d.m.Y H:i" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Объявления -->
+                <div class="col-lg-4 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="bi bi-megaphone me-2"></i>Объявления</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            {% if user.is_authenticated %}
+                                <div class="notice-board-container p-3" style="max-height: 400px; overflow-y: auto;">
+                                    {% if project.projectnotice_set.all %}
+                                        {% for notice in project.projectnotice_set.all %}
+                                            <div class="mb-3 pb-2 border-bottom">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <strong>{{ notice.user.get_name }}</strong>
+                                                    <small class="text-muted">{{ notice.pub_datetime|date:"d.m.Y H:i" }}</small>
+                                                </div>
+                                                <p class="mb-0">{{ notice.notice_text }}</p>
+                                            </div>
+                                        {% endfor %}
+                                    {% else %}
+                                        <div class="text-center text-muted py-4">
+                                            <i class="bi bi-megaphone fs-1 mb-2 d-block"></i>
+                                            Пока нет объявлений
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                {% if is_author %}
+                                    <div class="p-3 border-top">
+                                        <form action="{% url 'core:project_send_notice' project.id %}" method="post">
+                                            {% csrf_token %}
+                                            <div class="mb-2">
+                                                <textarea class="form-control" name="notice_text" rows="3"
+                                                          placeholder="Написать новое объявление..."></textarea>
+                                            </div>
+                                            <div class="d-flex justify-content-end">
+                                                <button type="submit" class="btn btn-primary btn-sm">
+                                                    <i class="bi bi-send me-1"></i>Отправить
+                                                </button>
+                                            </div>
+                                            <textarea style="display: none;" name="user_id">1</textarea>
+                                        </form>
+                                    </div>
+                                {% endif %}
+                            {% else %}
+                                <div class="p-3 text-center text-muted">
+                                    <i class="bi bi-lock fs-1 mb-2 d-block"></i>
+                                    Войдите, чтобы видеть объявления
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if project_entry.status == 'acc' or is_author %}
+                <!-- Чат проекта -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-dark text-white">
+                                <ul class="nav nav-tabs card-header-tabs">
+                                    <li class="nav-item">
+                                        <button id="general_chat_button" class="nav-link active" onclick="openChatGroup('general')">
+                                            <i class="bi bi-chat-dots me-1"></i>Общий чат
+                                        </button>
+                                    </li>
+                                    {% if team %}
+                                    <li class="nav-item">
+                                        <button id="team_chat_button" class="nav-link" onclick="openChatGroup('team')">
+                                            <i class="bi bi-people me-1"></i>Чат команды
+                                        </button>
+                                    </li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="chat-container" style="height: 400px;">
+                                    <!-- Общий чат -->
+                                    <div id="general-messages" class="chat-messages p-3" style="display: block; height: 300px; overflow-y: auto;">
+                                        <div id="general-messages-container">
+                                            {% if general_messages %}
+                                                {% for message in general_messages %}
+                                                    <div class="mb-3">
+                                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                                            <strong>{{ message.user.get_name }}</strong>
+                                                            <small class="text-muted">{{ message.pub_datetime|date:"d.m.Y H:i" }}</small>
+                                                        </div>
+                                                        <p class="mb-0">{{ message.message_text }}</p>
+                                                    </div>
+                                                {% endfor %}
+                                            {% else %}
+                                                <div class="text-center text-muted py-4">
+                                                    <i class="bi bi-chat fs-1 mb-2 d-block"></i>
+                                                    Тут пока нет сообщений
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <!-- Чат команды -->
+                                    {% if team %}
+                                    <div id="team-messages" class="chat-messages p-3" style="display: none; height: 300px; overflow-y: auto;">
+                                        <div id="team-messages-container">
+                                            {% if team.teamchatmessage_set.all %}
+                                                {% for message in team.teamchatmessage_set.all %}
+                                                    <div class="mb-3">
+                                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                                            <strong>{{ message.user.get_name }}</strong>
+                                                            <small class="text-muted">{{ message.pub_datetime|date:"d.m.Y H:i" }}</small>
+                                                        </div>
+                                                        <p class="mb-0">{{ message.message_text }}</p>
+                                                    </div>
+                                                {% endfor %}
+                                            {% else %}
+                                                <div class="text-center text-muted py-4">
+                                                    <i class="bi bi-chat fs-1 mb-2 d-block"></i>
+                                                    Сообщений в команде пока нет
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="p-3 border-top">
+                                    <form id="send_message_form" action="{% url 'core:project_send_message' project.id 'general' %}" method="post">
+                                        {% csrf_token %}
+                                        <div class="input-group">
+                                            <textarea class="form-control" name="message_text" rows="2"
+                                                      placeholder="Написать сообщение..." id="chatbox"></textarea>
+                                            <button onclick="sendMessageAjax()" type="button" class="btn btn-primary">
+                                                <i class="bi bi-send"></i>
+                                            </button>
+                                        </div>
+                                        <textarea style="display: none;" name="user_id">1</textarea>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if error_message %}
+            <div class="alert alert-danger">{{ error_message }}</div>
+        {% endif %}
+    </article>
+
+    <style>
+        .card {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .notice-board-container::-webkit-scrollbar,
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .notice-board-container::-webkit-scrollbar-track,
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .notice-board-container::-webkit-scrollbar-thumb,
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .notice-board-container::-webkit-scrollbar-thumb:hover,
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        .chat-messages {
+            scroll-behavior: smooth;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .nav-tabs .nav-link.active {
+            color: white;
+            background-color: transparent;
+            border-bottom: 3px solid white;
+        }
+    </style>
+
+    <script>
+        //there should be a way to better organise all of that
+        {% if project_entry.status == 'acc' or is_author %}
+        var chat_groups = {'general': document.getElementById("general-messages"), 'team': document.getElementById("team-messages")}
+        var group_overflows = {'general': document.getElementById("general-messages-container"), 'team': document.getElementById("team-messages-container")} // dictionary containing message containers
+        //var general_link = "{% url 'core:project_send_message' project.id "general" %}"
+        var receive_links = {'general':"{% url 'core:ajax_get_messages' project.id "general" %}"}  //links used to receive messages
+        var links = {'general': "{% url 'core:project_send_message' project.id "general" %}"}    //links used to send messages
+
+        var active_chat = 'general'
+        var current_url = links[active_chat] //current send url
+
+        links['team'] = ""
+        {% endif %}
+        {% if team %}
+            var team_message_link = "{% url 'core:project_send_message' project.id team.id %}"
+            links['team'] = team_message_link
+            receive_links['team'] = "{% url 'core:ajax_get_messages' project.id team.id %}"
+        {% endif %}
+
+        {# You can further automate it using Django templates adding additional groups to the dictionary #}
+
+        {# injecting javascripts if user have rights to receive a messages #}
+        {% if project_entry.status == 'acc' or is_author %}
+            function getMessagesGeneral(chosen_channel){
+                var doScroll = (group_overflows[chosen_channel].scrollTop === (group_overflows[chosen_channel].scrollHeight - group_overflows[chosen_channel].offsetHeight))
+                console.log('Requesting JSON');
+                $.getJSON(receive_links[chosen_channel], function(rowz){
+                  //console.log('JSON', rowz);
+                  $(group_overflows[chosen_channel]).empty();
+                  for (var i = 0; i < rowz.length; i++){
+                      line = rowz[i]
+                      $(group_overflows[chosen_channel]).append(
+                          '<div class="mb-3">' +
+                          '  <div class="d-flex justify-content-between align-items-center mb-1">' +
+                          '    <strong>' + line[0] + '</strong>' +
+                          '    <small class="text-muted">' + line[3] + '</small>' +
+                          '  </div>' +
+                          '  <p class="mb-0">' + line[2] + '</p>' +
+                          '</div>')
+                  }
+                  if (doScroll){
+                      group_overflows[chosen_channel].scrollTop = group_overflows[chosen_channel].scrollHeight;
+                  }
+                  //getMessagesGeneral() //DON'T EVER DO THAT
+                  setTimeout(getMessagesGeneral, 2000, chosen_channel) //some optimisations can be done, for example, pulling only new messages
+                });
+            }
+
+            function sendMessageAjax() {
+                var CSRFtoken = $('input[name=csrfmiddlewaretoken]').val();
+                var textbox = document.getElementById("chatbox");
+                var data = textbox.value;
+                if (data.trim() === '') return;
+
+                console.log("sending ajax message: "+data)
+                textbox.value = "";
+                $.post(current_url, {message_text: data, csrfmiddlewaretoken: CSRFtoken}, function(response){ /* success */ });
+            }
+
+            // Отправка сообщения по нажатию Enter
+            $('#chatbox').keypress(function(e) {
+                if (e.which == 13 && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessageAjax();
+                }
+            });
+        {% endif %}
+            $(document).ready(function(){
+                $.ajaxSetup({cache: false});
+                {% if project_entry.status == 'acc' or is_author %}
+                    getMessagesGeneral('general');
+                {% endif %}
+                {% if team %}
+                    getMessagesGeneral('team');
+                {% endif %}
+            })
+
+        function openChatGroup(group) {
+            console.log("buttonPressed" + group);
+            // Переключение активной вкладки
+            $('.nav-tabs .nav-link').removeClass('active');
+            $(`#${group}_chat_button`).addClass('active');
+
+            // Переключение содержимого чата
+            for (const [key, value] of Object.entries(chat_groups)) {
+                console.log(key, value);
+                value.style.display = "none";
+            }
+            chat_groups[group].style.display = "block";
+            current_url = links[group]
+
+            group_overflows[group].scrollTop = group_overflows[group].scrollHeight;
+        }
+    </script>
+{% endblock %}

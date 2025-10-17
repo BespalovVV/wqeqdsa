@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Модерация проектов</title>
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <!-- Заголовок и статистика -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="text-primary">Модерация проектов</h1>
+            <p class="text-muted mb-0">Проектов на рассмотрении: <span class="badge bg-warning">{{ total_pending }}</span></p>
+        </div>
+        <a class="btn btn-success" href="{% url 'core:project_create' %}">
+            <i class="bi bi-plus-circle me-2"></i>Создать проект
+        </a>
+    </div>
+
+    <!-- Поиск и фильтры -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" name="search"
+                               value="{{ search_query|default:'' }}"
+                               placeholder="Поиск по названию или описанию...">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" name="direction">
+                        <option value="">Все направления</option>
+                        {% for direction in directions %}
+                            <option value="{{ direction }}"
+                                    {% if direction_filter == direction %}selected{% endif %}>
+                                {{ direction }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel me-1"></i>Фильтр
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Список проектов -->
+    {% if object_list %}
+        <div class="row">
+            {% for project in object_list %}
+                <div class="col-12 mb-4">
+                    <div class="card shadow-sm border-warning">
+                        <div class="card-header bg-warning bg-opacity-10">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <a href="{% url 'core:project_detail' project.id %}"
+                                       class="text-decoration-none">
+                                        {{ project.project_name }}
+                                    </a>
+                                </h5>
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-clock me-1"></i>{{ project.get_project_status_display }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <!-- Основная информация -->
+                                    <div class="mb-3">
+                                        <span class="badge bg-info me-2">{{ project.event_type }}</span>
+                                        <span class="badge bg-secondary">{{ project.direction_type }}</span>
+                                    </div>
+
+                                    <p class="text-muted mb-3">{{ project.project_info|truncatechars:200 }}</p>
+
+                                    <!-- Навыки -->
+                                    {% if project.project_skills.all %}
+                                        <div class="mb-3">
+                                            <small class="text-muted fw-bold">Требуемые навыки:</small>
+                                            <div class="mt-1">
+                                                {% for skill in project.project_skills.all %}
+                                                    <span class="badge bg-light text-dark me-1">{{ skill.skill_name }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Авторы -->
+                                    <div class="mb-3">
+                                        <small class="text-muted fw-bold">Организаторы:</small>
+                                        <div class="mt-1">
+                                            {% for author in project.project_authors.all %}
+                                                <a href="{% url 'MyProfile:view_user_profile' author.id %}"
+                                                   class="text-decoration-none me-2">
+                                                    <i class="bi bi-person me-1"></i>{{ author.get_name }}
+                                                </a>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+
+                                    <!-- Даты -->
+                                    <div class="row text-muted small">
+                                        <div class="col-md-6">
+                                            <i class="bi bi-calendar-event me-1"></i>
+                                            <strong>Период:</strong> {{ project.project_start|date:"d.m.Y" }} - {{ project.project_end|date:"d.m.Y" }}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <i class="bi bi-clock me-1"></i>
+                                            <strong>Подано:</strong> {{ project.pub_date|date:"d.m.Y H:i" }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Действия модератора -->
+                                <div class="col-md-4">
+                                    <div class="d-grid gap-2">
+                                        <a href="{% url 'core:project_detail' project.id %}"
+                                           class="btn btn-outline-primary">
+                                            <i class="bi bi-eye me-1"></i>Подробнее
+                                        </a>
+
+                                        <button type="button" class="btn btn-success"
+                                                onclick="confirmAccept('{{ project.project_name }}', {{ project.id }})">
+                                            <i class="bi bi-check-circle me-1"></i>Принять проект
+                                        </button>
+
+                                        <button type="button" class="btn btn-danger"
+                                                onclick="confirmDeny('{{ project.project_name }}', {{ project.id }})">
+                                            <i class="bi bi-x-circle me-1"></i>Отклонить проект
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Пагинация -->
+        {% if object_list.has_other_pages %}
+            <nav aria-label="Навигация по проектам">
+                <ul class="pagination justify-content-center">
+                    {% if object_list.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if direction_filter %}&direction={{ direction_filter }}{% endif %}">Первая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ object_list.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if direction_filter %}&direction={{ direction_filter }}{% endif %}">Предыдущая</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Страница {{ object_list.number }} из {{ object_list.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if object_list.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ object_list.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if direction_filter %}&direction={{ direction_filter }}{% endif %}">Следующая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ object_list.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if direction_filter %}&direction={{ direction_filter }}{% endif %}">Последняя</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-check-circle fs-1 text-success mb-3 d-block"></i>
+            <h4 class="text-muted">Нет проектов на модерации</h4>
+            <p class="text-muted">Все проекты рассмотрены!</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Модальные окна подтверждения -->
+<div class="modal fade" id="acceptModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Принять проект</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы уверены, что хотите принять проект <strong id="accept-project-name"></strong>?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <form id="accept-form" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">Принять</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="denyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Отклонить проект</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы уверены, что хотите отклонить проект <strong id="deny-project-name"></strong>?</p>
+                <div class="mb-3">
+                    <label for="deny-reason" class="form-label">Причина отклонения (необязательно):</label>
+                    <textarea class="form-control" id="deny-reason" name="deny_reason" rows="3"
+                              placeholder="Укажите причину отклонения для автора проекта..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <form id="deny-form" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="deny_reason" id="deny-reason-input">
+                    <button type="submit" class="btn btn-danger">Отклонить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmAccept(projectName, projectId) {
+    const modal = new bootstrap.Modal(document.getElementById('acceptModal'));
+    const form = document.getElementById('accept-form');
+    const nameElement = document.getElementById('accept-project-name');
+
+    form.action = `{% url 'core:accept_project_mod' 0 %}`.replace('0', projectId);
+    nameElement.textContent = projectName;
+
+    modal.show();
+}
+
+function confirmDeny(projectName, projectId) {
+    const modal = new bootstrap.Modal(document.getElementById('denyModal'));
+    const form = document.getElementById('deny-form');
+    const nameElement = document.getElementById('deny-project-name');
+
+    form.action = `{% url 'core:deny_project_mod' 0 %}`.replace('0', projectId);
+    nameElement.textContent = projectName;
+
+    // Обработка причины отклонения
+    form.addEventListener('submit', function() {
+        const reason = document.getElementById('deny-reason').value;
+        document.getElementById('deny-reason-input').value = reason;
+    });
+
+    modal.show();
+}
+</script>
+{% endblock %}

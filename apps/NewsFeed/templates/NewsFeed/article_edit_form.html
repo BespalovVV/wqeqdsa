@@ -1,0 +1,484 @@
+<!-- templates/NewsFeed/article_edit_form.html -->
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Редактирование статьи{% endblock %}
+
+{% block content %}
+<div class="edit-article-container">
+    <div class="edit-article-card">
+        <div class="edit-article-header">
+            <h2 class="edit-article-title">Редактирование статьи</h2>
+        </div>
+
+        <div class="edit-article-body">
+            {% if messages %}
+                <div class="messages-container">
+                    {% for message in messages %}
+                        <div class="alert alert--{{ message.tags }}">
+                            <span class="alert-message">{{ message }}</span>
+                            <button type="button" class="alert-close" onclick="this.parentElement.style.display='none'">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" id="article-form" class="edit-article-form">
+                {% csrf_token %}
+
+                <!-- Заголовок -->
+                <div class="form-section">
+                    <label for="{{ form.news_title.id_for_label }}" class="form-label">{{ form.news_title.label }}</label>
+                    <input type="text"
+                           name="{{ form.news_title.name }}"
+                           id="{{ form.news_title.id_for_label }}"
+                           class="form-input"
+                           value="{{ form.news_title.value|default:'' }}"
+                           required>
+                    {% if form.news_title.errors %}
+                        <div class="form-error">{{ form.news_title.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Дата публикации -->
+                <div class="form-section">
+                    <label for="{{ form.pub_date.id_for_label }}" class="form-label">{{ form.pub_date.label }}</label>
+                    <input type="datetime-local"
+                           name="{{ form.pub_date.name }}"
+                           id="{{ form.pub_date.id_for_label }}"
+                           class="form-input"
+                           value="{{ form.pub_date.value|date:'Y-m-d\TH:i'|default:'' }}"
+                           required>
+                    {% if form.pub_date.errors %}
+                        <div class="form-error">{{ form.pub_date.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Теги -->
+                <div class="form-section">
+                    <label for="{{ form.tags.id_for_label }}" class="form-label">{{ form.tags.label }}</label>
+                    <div class="tags-input-container">
+                        <input type="text"
+                               name="tags"
+                               value="{% for tag in article.tags.all %}{{ tag.name }}{% if not forloop.last %}, {% endif %}{% endfor %}"
+                               class="form-input"
+                               id="{{ form.tags.id_for_label }}"
+                               placeholder="Введите теги через запятую">
+                    </div>
+                    <div class="form-hint">{{ form.tags.help_text }}</div>
+                    {% if form.tags.errors %}
+                        <div class="form-error">{{ form.tags.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Текст статьи с TinyMCE через Django виджет -->
+                <div class="form-section">
+                    <label for="{{ form.news_text.id_for_label }}" class="form-label">{{ form.news_text.label }}</label>
+                    {{ form.news_text }}  <!-- Django автоматически подключит TinyMCE -->
+                    {% if form.news_text.errors %}
+                        <div class="form-error">{{ form.news_text.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Дополнительные изображения (если есть в форме) -->
+                {% if form.images %}
+                <div class="form-section">
+                    <label for="{{ form.images.id_for_label }}" class="form-label">
+                        <svg class="label-icon" viewBox="0 0 24 24">
+                            <path d="M4,4H7L9,2H15L17,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9Z"/>
+                        </svg>
+                        Добавить изображения
+                    </label>
+                    <input type="file"
+                           name="{{ form.images.name }}"
+                           id="{{ form.images.id_for_label }}"
+                           class="form-input"
+                           multiple
+                           accept="image/jpeg,image/png,image/gif,image/webp">
+                    <div class="form-hint">Можно выбрать несколько файлов (JPG, PNG, GIF, WebP)</div>
+                    {% if form.images.errors %}
+                        <div class="form-error">{{ form.images.errors }}</div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Кнопки -->
+                <div class="form-actions">
+                    <a href="{% url 'NewsFeed:detail' article.pk %}" class="button button--outline">Отмена</a>
+                    <button type="submit" class="button button--primary">Сохранить изменения</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.edit-article-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+.edit-article-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.edit-article-header {
+    background: #6266B5;
+    padding: 1.5rem 2rem;
+}
+
+.edit-article-title {
+    color: white;
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.edit-article-body {
+    padding: 2rem;
+}
+
+/* Messages */
+.messages-container {
+    margin-bottom: 2rem;
+}
+
+.alert {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    border-left: 4px solid;
+}
+
+.alert--success {
+    background-color: rgba(40, 167, 69, 0.1);
+    border-left-color: #28a745;
+    color: #155724;
+}
+
+.alert--info {
+    background-color: rgba(23, 162, 184, 0.1);
+    border-left-color: #17a2b8;
+    color: #0c5460;
+}
+
+.alert--warning {
+    background-color: rgba(255, 193, 7, 0.1);
+    border-left-color: #ffc107;
+    color: #856404;
+}
+
+.alert--error,
+.alert--danger {
+    background-color: rgba(220, 53, 69, 0.1);
+    border-left-color: #dc3545;
+    color: #721c24;
+}
+
+.alert-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.alert-close:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.alert-close svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+/* Form Styles */
+.edit-article-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #333;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.label-icon {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+.form-input {
+    padding: 0.75rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    background-color: #fff;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #6266B5;
+    box-shadow: 0 0 0 2px rgba(98, 102, 181, 0.2);
+}
+
+.form-input[type="file"] {
+    padding: 0.5rem;
+    background-color: #f8f9fa;
+}
+
+.form-hint {
+    color: #666;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.form-error {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.form-error ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Tags Input */
+.tags-input-container {
+    position: relative;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #eee;
+}
+
+/* Buttons */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.button--primary {
+    background: #6266B5;
+    color: white;
+    border-color: #6266B5;
+}
+
+.button--primary:hover {
+    background: #52559e;
+    color: white;
+    text-decoration: none;
+}
+
+.button--outline {
+    background: transparent;
+    border-color: #666;
+    color: #666;
+}
+
+.button--outline:hover {
+    background: #666;
+    color: white;
+    text-decoration: none;
+}
+
+.button-icon {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+/* TinyMCE Custom Styles */
+.tox-tinymce {
+    border-radius: 6px !important;
+    border: 1px solid #ddd !important;
+    transition: border-color 0.2s ease !important;
+}
+
+.tox-tinymce:focus-within {
+    border-color: #6266B5 !important;
+    box-shadow: 0 0 0 2px rgba(98, 102, 181, 0.2) !important;
+}
+
+.tox .tox-edit-area {
+    border-radius: 0 0 6px 6px !important;
+}
+
+.tox .tox-toolbar {
+    border-radius: 6px 6px 0 0 !important;
+    background: #f8f9fa !important;
+}
+
+.tox .tox-tbtn {
+    border-radius: 4px !important;
+}
+
+.tox .tox-tbtn:hover {
+    background: #e9ecef !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .edit-article-container {
+        padding: 1rem;
+    }
+    
+    .edit-article-header {
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .edit-article-body {
+        padding: 1.5rem;
+    }
+    
+    .edit-article-title {
+        font-size: 1.25rem;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    
+    .form-actions .button {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .edit-article-body {
+        padding: 1rem;
+    }
+    
+    .form-input {
+        padding: 0.625rem 0.875rem;
+    }
+    
+    .button {
+        padding: 0.625rem 1.25rem;
+    }
+}
+
+/* Focus states for accessibility */
+.form-input:focus-visible,
+.button:focus-visible {
+    outline: 2px solid #6266B5;
+    outline-offset: 2px;
+}
+
+/* Loading state for form submission */
+.form-submitting {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.form-submitting .button--primary::after {
+    content: '';
+    width: 16px;
+    height: 16px;
+    border: 2px solid transparent;
+    border-top: 2px solid currentColor;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-left: 0.5rem;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>
+
+<!-- Подключение TinyMCE через Django -->
+{{ form.media }}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Форма редактирования загружена');
+
+    // Добавляем индикатор загрузки при отправке формы
+    const form = document.getElementById('article-form');
+    const submitButton = form.querySelector('button[type="submit"]');
+    
+    form.addEventListener('submit', function() {
+        form.classList.add('form-submitting');
+        submitButton.disabled = true;
+    });
+
+    // Дополнительная настройка TinyMCE если нужно
+    if (typeof tinymce !== 'undefined') {
+        tinymce.on('AddEditor', function(e) {
+            console.log('TinyMCE editor добавлен для редактирования:', e.editor.id);
+            
+            // Кастомизация TinyMCE
+            const editor = e.editor;
+            
+            // Добавляем кастомные стили для редактора
+            editor.on('init', function() {
+                console.log('TinyMCE editor инициализирован');
+            });
+        });
+    }
+
+    // Валидация даты публикации
+    const pubDateInput = document.getElementById('{{ form.pub_date.id_for_label }}');
+    if (pubDateInput) {
+        pubDateInput.addEventListener('change', function() {
+            const selectedDate = new Date(this.value);
+            const now = new Date();
+            
+            if (selectedDate > now) {
+                console.log('Выбрана будущая дата публикации');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

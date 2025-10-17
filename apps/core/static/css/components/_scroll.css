@@ -1,0 +1,57 @@
+/* Контейнер для скролла и кнопки */
+.scroll-next-container {
+    position: relative;
+    margin-bottom: -40px; /* Поднимаем кнопку над контейнером */
+    z-index: 2;
+    text-align: right;
+    padding-right: 20px;
+}
+
+/* Контейнер с прокруткой */
+.project-cards-space-scroll {
+    display: flex;
+    gap: 20px;
+    padding: 20px 0;
+    overflow-x: auto;
+    scrollbar-width: thin; /* Для Firefox */
+    scrollbar-color: var(--color-primary) var(--color-light);
+    scroll-behavior: smooth;
+    position: relative;
+}
+
+/* Стилизация скроллбара для WebKit браузеров */
+.project-cards-space-scroll::-webkit-scrollbar {
+    height: 6px;
+}
+
+.project-cards-space-scroll::-webkit-scrollbar-track {
+    background: var(--color-light);
+    border-radius: 3px;
+}
+
+.project-cards-space-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--color-primary);
+    border-radius: 3px;
+}
+
+/* Запрещаем отображение скроллбара, но оставляем возможность скролла */
+.project-cards-space-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.project-cards-space-scroll {
+    -ms-overflow-style: none;  /* IE и Edge */
+    scrollbar-width: none;  /* Firefox */
+}
+
+/* Адаптивные стили */
+@media (max-width: 768px) {
+    .scroll-next-container {
+        margin-bottom: -30px;
+        padding-right: 10px;
+    }
+    
+    .project-cards-space-scroll {
+        gap: 15px;
+    }
+}

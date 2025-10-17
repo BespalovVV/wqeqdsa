@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Проекты</title>
+{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <!-- Фильтр статусов -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">Фильтр по статусу:</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="?status=all" class="btn btn-sm {% if current_status == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}">Все активные</a>
+                        <a href="?status=acc" class="btn btn-sm {% if current_status == 'acc' %}btn-success{% else %}btn-outline-success{% endif %}">Принятые</a>
+                        <a href="?status=recruitment" class="btn btn-sm {% if current_status == 'recruitment' %}btn-info{% else %}btn-outline-info{% endif %}">Набор участников</a>
+                        <a href="?status=team_formation" class="btn btn-sm {% if current_status == 'team_formation' %}btn-warning{% else %}btn-outline-warning{% endif %}">Формирование команд</a>
+                        <a href="?status=active_work" class="btn btn-sm {% if current_status == 'active_work' %}btn-danger{% else %}btn-outline-danger{% endif %}">Активная работа</a>
+                        <a href="?status=evaluation" class="btn btn-sm {% if current_status == 'evaluation' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">Подведение итогов</a>
+                        <a href="?status=fin" class="btn btn-sm {% if current_status == 'fin' %}btn-dark{% else %}btn-outline-dark{% endif %}">Завершенные</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% if object_list %}
+            {% for project in object_list %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-primary">{{ project.event_type }}</span>
+                            <!-- Цветные бейджи для разных статусов -->
+                            {% if project.project_status == 'acc' %}
+                                <span class="badge bg-success">{{ project.get_project_status_display }}</span>
+                            {% elif project.project_status == 'recruitment' %}
+                                <span class="badge bg-info">{{ project.get_project_status_display }}</span>
+                            {% elif project.project_status == 'team_formation' %}
+                                <span class="badge bg-warning text-dark">{{ project.get_project_status_display }}</span>
+                            {% elif project.project_status == 'active_work' %}
+                                <span class="badge bg-danger">{{ project.get_project_status_display }}</span>
+                            {% elif project.project_status == 'evaluation' %}
+                                <span class="badge bg-secondary">{{ project.get_project_status_display }}</span>
+                            {% elif project.project_status == 'fin' %}
+                                <span class="badge bg-dark">{{ project.get_project_status_display }}</span>
+                            {% else %}
+                                <span class="badge bg-light text-dark">{{ project.get_project_status_display }}</span>
+                            {% endif %}
+                        </div>
+
+                        <h2 class="h5 card-title">
+                            <a href="{% url 'core:project_detail' project.id %}"
+                               class="text-decoration-none text-dark">{{ project.project_name }}</a>
+                        </h2>
+
+                        <p class="card-text text-muted">{{ project.project_info|truncatechars:100 }}</p>
+
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            {% for skill in project.project_skills.all %}
+                            <span class="badge bg-light text-dark border">{{ skill.name }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Дополнительная информация о проекте -->
+                        <div class="row text-muted small mb-2">
+                            <div class="col-6">
+                                <i class="bi bi-calendar me-1"></i>
+                                {{ project.project_start|date:"d.m.Y" }}
+                            </div>
+                            <div class="col-6">
+                                <i class="bi bi-people me-1"></i>
+                                {{ project.project_participants.count }} участников
+                            </div>
+                        </div>
+
+                        <div class="row text-muted small">
+                            <div class="col-6">
+                                <i class="bi bi-person-badge me-1"></i>
+                                {{ project.project_authors.count }} автор{{ project.project_authors.count|pluralize:"ов" }}
+                            </div>
+                            <div class="col-6">
+                                <i class="bi bi-diagram-3 me-1"></i>
+                                {{ project.project_teams.count }} команд{{ project.project_teams.count|pluralize:"ы,," }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-transparent border-0">
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'core:project_detail' project.id %}"
+                               class="btn btn-outline-primary flex-fill rounded-pill">
+                                Подробнее
+                            </a>
+                            <!-- Показываем кнопку подачи заявки для активных проектов -->
+                            {% if project.project_status == 'recruitment' and user.is_authenticated %}
+                                {% if not user in project.project_participants.all and not user in project.project_authors.all %}
+                                <a href="{% url 'core:enter_the_project_view' project.id %}"
+                                   class="btn btn-success btn-sm rounded-pill">
+                                    <i class="bi bi-plus"></i>
+                                </a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="text-center py-5 bg-light rounded-4">
+                    <i class="bi bi-inbox display-4 text-muted mb-3"></i>
+                    <h3 class="text-muted">Активных проектов пока нет</h3>
+                    <p class="text-muted">Проекты на рассмотрении и отклоненные не отображаются</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Пагинация -->
+    {% if is_paginated %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <nav aria-label="Пагинация проектов">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if current_status != 'all' %}&status={{ current_status }}{% endif %}">
+                            Предыдущая
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}{% if current_status != 'all' %}&status={{ current_status }}{% endif %}">
+                            {{ num }}
+                        </a>
+                    </li>
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if current_status != 'all' %}&status={{ current_status }}{% endif %}">
+                            Следующая
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Счетчик проектов по статусам -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">Статистика проектов:</h6>
+                    <div class="row text-center">
+                        <div class="col-md-2">
+                            <div class="text-success">
+                                <strong>{{ paginator.count }}</strong>
+                                <br><small>Всего активных</small>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="text-info">
+                                <strong>{{ object_list|length }}</strong>
+                                <br><small>На странице</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

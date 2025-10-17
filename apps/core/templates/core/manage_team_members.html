@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Управление участниками - {{ team.team_name }}</title>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Участники команды "{{ team.team_name }}"</h1>
+        <a href="{% url 'core:team_detailed' pk=project.id team_pk=team.id %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Назад к команде
+        </a>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="text-success fw-bold fs-4">{{ team_members.paginator.count|add:1 }}</div>
+                            <small class="text-muted">Всего в команде</small>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-info fw-bold fs-4">{{ team_members.paginator.count }}</div>
+                            <small class="text-muted">Участников</small>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-warning fw-bold fs-4">1</div>
+                            <small class="text-muted">Капитан</small>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-primary fw-bold fs-4">{{ project.project_name|truncatechars:15 }}</div>
+                            <small class="text-muted">Проект</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Капитан команды -->
+    <div class="card shadow-sm mb-4 border-warning">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <!-- Иконка -->
+                <div class="col-md-1 text-center">
+                    <i class="bi bi-person-badge text-warning fs-2"></i>
+                </div>
+
+                <!-- Информация о капитане -->
+                <div class="col-md-4">
+                    <h5 class="mb-1">
+                        <a class="text-decoration-none text-primary"
+                           href="{% url 'MyProfile:view_user_profile' team.team_captain.id %}">
+                            {{ team.team_captain.get_name }}
+                        </a>
+                    </h5>
+                    <small class="text-muted">
+                        <i class="bi bi-at me-1"></i>{{ team.team_captain.username }}
+                    </small>
+                </div>
+
+                <!-- Роль -->
+                <div class="col-md-4">
+                    <span class="badge bg-warning text-dark fs-6">
+                        <i class="bi bi-star me-1"></i>Капитан команды
+                    </span>
+                </div>
+
+                <!-- Кнопка действия -->
+                <div class="col-md-3 text-end">
+                    <a href="{% url 'MyProfile:view_user_profile' team.team_captain.id %}"
+                       class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-eye me-1"></i>Посмотреть профиль
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Участники команды -->
+    {% if team_members %}
+        <h4 class="mb-3">
+            <i class="bi bi-people me-2"></i>Участники команды
+            <span class="badge bg-secondary">{{ team_members.paginator.count }}</span>
+        </h4>
+
+        <div class="row">
+            <div class="col-12">
+                {% for member in team_members %}
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <!-- Иконка пользователя -->
+                                <div class="col-md-1 text-center">
+                                    <i class="bi bi-person-circle text-primary fs-2"></i>
+                                </div>
+
+                                <!-- Информация о пользователе -->
+                                <div class="col-md-4">
+                                    <h5 class="mb-1">
+                                        <a class="text-decoration-none text-primary"
+                                           href="{% url 'MyProfile:view_user_profile' member.id %}">
+                                            {{ member.get_name }}
+                                        </a>
+                                    </h5>
+                                    <small class="text-muted">
+                                        <i class="bi bi-at me-1"></i>{{ member.username }}
+                                    </small>
+                                </div>
+
+                                <!-- Роль -->
+                                <div class="col-md-4">
+                                    <span class="badge bg-success fs-6">
+                                        <i class="bi bi-person-check me-1"></i>Участник
+                                    </span>
+                                </div>
+
+                                <!-- Кнопки действий -->
+                                <div class="col-md-3 text-end">
+                                    <a href="{% url 'MyProfile:view_user_profile' member.id %}"
+                                       class="btn btn-outline-primary btn-sm me-1">
+                                        <i class="bi bi-eye me-1"></i>Профиль
+                                    </a>
+                                    {% if is_captain or is_author %}
+                                        <button type="button"
+                                                class="btn btn-outline-danger btn-sm"
+                                                onclick="confirmRemoveMember('{{ member.get_name }}', {{ member.id }})">
+                                            <i class="bi bi-person-x me-1"></i>Исключить
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Пагинация -->
+        {% if team_members.has_other_pages %}
+            <nav aria-label="Навигация по участникам команды">
+                <ul class="pagination justify-content-center">
+                    {% if team_members.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1">Первая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ team_members.previous_page_number }}">Предыдущая</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Страница {{ team_members.number }} из {{ team_members.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if team_members.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ team_members.next_page_number }}">Следующая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ team_members.paginator.num_pages }}">Последняя</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-people fs-1 text-muted mb-3 d-block"></i>
+            <h4 class="text-muted">Нет участников</h4>
+            <p class="text-muted">В команде пока только капитан. Рассмотрите заявки для добавления участников.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Модальное окно подтверждения исключения -->
+<div class="modal fade" id="removeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Исключить участника</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы уверены, что хотите исключить <strong id="member-name"></strong> из команды?</p>
+                <p class="text-muted small">Это действие нельзя отменить.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <form id="remove-form" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Исключить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmRemoveMember(memberName, memberId) {
+    const modal = new bootstrap.Modal(document.getElementById('removeModal'));
+    const form = document.getElementById('remove-form');
+    const nameElement = document.getElementById('member-name');
+
+    // Замените на правильный URL для исключения участника
+    form.action = `/remove-member/${memberId}/`;
+    nameElement.textContent = memberName;
+
+    modal.show();
+}
+</script>
+{% endblock %}

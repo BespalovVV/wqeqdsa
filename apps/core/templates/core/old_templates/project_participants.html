@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Участники проекта - {{ project.project_name }}</title>
+{% endblock %}
+{% block content %}
+    {% if user.is_authenticated %}
+        {% if is_author %}
+            <div class="container mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="text-primary">Участники проекта "{{ project.project_name }}"</h1>
+                    <a class="btn btn-outline-secondary" href="{% url 'core:project_detail' project.id %}">
+                        <i class="bi bi-arrow-left me-2"></i>Вернуться к проекту
+                    </a>
+                </div>
+
+                {% if project_participants %}
+                    <!-- Статистика участников -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-md-4">
+                                            <div class="text-success fw-bold fs-4">{{ project_participants.paginator.count }}</div>
+                                            <small class="text-muted">Всего участников</small>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="text-info fw-bold fs-4">
+                                                {% with current_count=project_participants.object_list|length %}
+                                                    {{ current_count }}
+                                                {% endwith %}
+                                            </div>
+                                            <small class="text-muted">На странице</small>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="text-primary fw-bold fs-4">{{ project.project_name|truncatechars:20 }}</div>
+                                            <small class="text-muted">Проект</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Список участников -->
+                    <div class="row">
+                        <div class="col-12">
+                            {% for participant in project_participants %}
+                                <div class="card shadow-sm mb-3">
+                                    <div class="card-body">
+                                        <div class="row align-items-center">
+                                            <!-- Иконка пользователя -->
+                                            <div class="col-md-1 text-center">
+                                                <i class="bi bi-person-circle text-primary fs-2"></i>
+                                            </div>
+
+                                            <!-- Информация о пользователе -->
+                                            <div class="col-md-4">
+                                                <h5 class="mb-1">
+                                                    <a class="text-decoration-none text-primary"
+                                                       href="{% url 'MyProfile:view_user_profile' participant.id %}">
+                                                        {{ participant.get_name }}
+                                                    </a>
+                                                </h5>
+                                                <small class="text-muted">
+                                                    <i class="bi bi-at me-1"></i>{{ participant.username }}
+                                                </small>
+                                            </div>
+
+                                            <!-- Email -->
+                                            <div class="col-md-4">
+                                                {% if participant.email %}
+                                                    <small class="text-muted">
+                                                        <i class="bi bi-envelope me-1"></i>{{ participant.email }}
+                                                    </small>
+                                                {% else %}
+                                                    <small class="text-muted">Email не указан</small>
+                                                {% endif %}
+                                            </div>
+
+                                            <!-- Кнопка действия -->
+                                            <div class="col-md-3 text-end">
+                                                <a href="{% url 'MyProfile:view_user_profile' participant.id %}"
+                                                   class="btn btn-outline-primary btn-sm">
+                                                    <i class="bi bi-eye me-1"></i>Посмотреть профиль
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Пагинация -->
+                    {% if project_participants.has_other_pages %}
+                        <nav aria-label="Навигация по участникам">
+                            <ul class="pagination justify-content-center">
+                                {% if project_participants.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=1">Первая</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ project_participants.previous_page_number }}">Предыдущая</a>
+                                    </li>
+                                {% endif %}
+
+                                <li class="page-item active">
+                                    <span class="page-link">
+                                        Страница {{ project_participants.number }} из {{ project_participants.paginator.num_pages }}
+                                    </span>
+                                </li>
+
+                                {% if project_participants.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ project_participants.next_page_number }}">Следующая</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ project_participants.paginator.num_pages }}">Последняя</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    {% endif %}
+
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-people fs-1 text-muted mb-3 d-block"></i>
+                        <h4 class="text-muted">Участников пока нет</h4>
+                        <p class="text-muted">В проекте пока нет участников. Рассмотрите заявки или пригласите участников.</p>
+                        <a href="{% url 'core:check_applicants_for_project' project.id %}" class="btn btn-primary">
+                            <i class="bi bi-person-plus me-2"></i>Посмотреть заявки
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="container mt-5">
+                <div class="alert alert-warning text-center">
+                    <i class="bi bi-exclamation-triangle fs-1 mb-3 d-block"></i>
+                    <h4>Доступ ограничен</h4>
+                    <p>Только автор проекта может просматривать участников.</p>
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="container mt-5">
+            <div class="alert alert-info text-center">
+                <i class="bi bi-person-lock fs-1 mb-3 d-block"></i>
+                <h4>Требуется авторизация</h4>
+                <p>Войдите в систему, чтобы просматривать эту страницу.</p>
+                <a href="{% url 'login' %}" class="btn btn-primary">Войти</a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

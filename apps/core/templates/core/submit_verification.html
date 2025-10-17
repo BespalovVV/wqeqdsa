@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Отправка на верификацию - {{ project.project_name }}</title>
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-send me-2"></i>Отправка результатов на верификацию
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ project.project_name }}</h5>
+                            <p class="text-muted mb-0">{{ project.project_info|truncatechars:150 }}</p>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-info-circle me-2"></i>Информация о результатах</h6>
+                        <p class="mb-0">В проекте {{ results_count }} результат(ов) готов(ы) к верификации.</p>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">Результаты для верификации</h6>
+                        </div>
+                        <div class="card-body">
+                            {% for result in results %}
+                                <div class="d-flex justify-content-between align-items-center py-2 {% if not forloop.last %}border-bottom{% endif %}">
+                                    <div>
+                                        <strong>{{ result.user.get_name }}</strong>
+                                        <small class="text-muted d-block">{{ result.users_team }}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <small class="text-muted">{{ result.get_result_display|truncatechars:50 }}</small>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="alert alert-warning">
+                            <h6><i class="bi bi-exclamation-triangle me-2"></i>Важно!</h6>
+                            <ul class="mb-0">
+                                <li>После отправки изменить результаты будет невозможно</li>
+                                <li>Модератор рассмотрит все результаты и примет решение</li>
+                                <li>При одобрении проект автоматически получит статус "Завершен"</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'core:project_detail' project.id %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Назад к проекту
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send me-1"></i>Отправить на верификацию
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

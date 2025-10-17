@@ -1,0 +1,28 @@
+.border-radius-header{
+    padding: 0.5vw 1vw;
+    color: black;
+    border: 1px solid black;
+    border-radius: 6vw;
+    margin: 20px;
+    width: 30vw;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 4vw;
+    font-family: 'Inter';
+    text-align: center;
+}
+@media (max-width: 1200px) {
+    .border-radius-header{
+    border-radius: 4vw;
+    width: 30vw;
+    font-size: 4vw;
+    }
+}
+@media (max-width: 768px) {
+    .border-radius-header{
+    border-radius: 8vw;
+    margin: 4vw;
+    width: 50vw;
+    font-size: 6vw;
+    }
+}

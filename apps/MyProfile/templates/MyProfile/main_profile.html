@@ -1,0 +1,750 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+<title>Мой профиль</title>
+{% endblock %}
+
+{% block content %}
+<article class="profile-page">
+    <div class="profile-container">
+        <!-- Профильная карточка -->
+        <div class="profile-card">
+            <div class="profile-body">
+                <!-- Заголовок профиля -->
+                <div class="profile-header">
+                    <div class="profile-title-section">
+                        <h1 class="profile-name">
+                            {{last_name}} {{first_name}} {{sername}}
+                            <span class="profile-badge">{{status_id}}</span>
+                        </h1>
+                        <div class="profile-birthdate">Дата рождения: {{birth_date}}</div>
+                    </div>
+                </div>
+
+                <!-- Основная информация -->
+                <div class="profile-grid">
+                    <!-- Личные данные -->
+                    <div class="profile-section">
+                        <div class="section-card">
+                            <h3 class="section-title">Контактная информация</h3>
+                            <ul class="contact-list">
+                                <li class="contact-item">
+                                    <svg class="contact-icon" viewBox="0 0 24 24">
+                                        <path d="M20,8L12,13L4,8V6L12,11L20,6M20,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6C22,4.89 21.1,4 20,4Z"/>
+                                    </svg>
+                                    <a href="mailto:{{email}}" class="contact-link">{{email}}</a>
+                                </li>
+                                <li class="contact-item">
+                                    <svg class="contact-icon" viewBox="0 0 24 24">
+                                        <path d="M6.62,10.79C8.06,13.62 10.38,15.94 13.21,17.38L15.41,15.18C15.69,14.9 16.08,14.82 16.43,14.93C17.55,15.3 18.75,15.5 20,15.5A1,1 0 0,1 21,16.5V20A1,1 0 0,1 20,21A17,17 0 0,1 3,4A1,1 0 0,1 4,3H7.5A1,1 0 0,1 8.5,4C8.5,5.25 8.7,6.45 9.07,7.57C9.18,7.92 9.1,8.31 8.82,8.59L6.62,10.79Z"/>
+                                    </svg>
+                                    <span class="contact-text">{{contact_info}}</span>
+                                </li>
+                                {% if links %}
+                                <li class="contact-item">
+                                    <svg class="contact-icon" viewBox="0 0 24 24">
+                                        <path d="M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76V7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24V16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z"/>
+                                    </svg>
+                                    <div class="contact-links">{{links|urlize}}</div>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Профессиональная информация -->
+                    <div class="profile-section">
+                        <div class="section-card">
+                            <h3 class="section-title">Профессиональные данные</h3>
+                            <div class="professional-info">
+                                {% if status_id == "student" %}
+                                    {% if direction %}
+                                    <div class="info-item">
+                                        <strong class="info-label">Направление</strong>
+                                        <span class="info-value">{{direction}}</span>
+                                    </div>
+                                    {% endif %}
+                                    {% if graduate_date %}
+                                    <div class="info-item">
+                                        <strong class="info-label">Год поступления</strong>
+                                        <span class="info-value">{{graduate_date}}</span>
+                                    </div>
+                                    {% endif %}
+                                {% elif status_id == "teacher" %}
+                                    {% if job_title %}
+                                    <div class="info-item">
+                                        <strong class="info-label">Должность</strong>
+                                        <span class="info-value">{{job_title}}</span>
+                                    </div>
+                                    {% endif %}
+                                    {% if department %}
+                                    <div class="info-item">
+                                        <strong class="info-label">Подразделение</strong>
+                                        <span class="info-value">{{department}}</span>
+                                    </div>
+                                    {% endif %}
+                                {% elif status_id == "company" %}
+                                    {% if company_title %}
+                                    <div class="info-item">
+                                        <strong class="info-label">Название компании</strong>
+                                        <span class="info-value">{{company_title}}</span>
+                                    </div>
+                                    {% endif %}
+                                    {% if company_info %}
+                                    <div class="info-item">
+                                        <strong class="info-label">О компании</strong>
+                                        <span class="info-value">{{company_info}}</span>
+                                    </div>
+                                    {% endif %}
+                                    {% if company_links %}
+                                    <div class="info-item">
+                                        <strong class="info-label">Сайт компании</strong>
+                                        <a href="{{company_links}}" class="info-link" target="_blank">{{company_links}}</a>
+                                    </div>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Дополнительные секции -->
+                <div class="profile-grid">
+                    <!-- Резюме -->
+                    <div class="profile-section">
+                        <div class="section-card">
+                            <h3 class="section-title">
+                                <svg class="title-icon" viewBox="0 0 24 24">
+                                    <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                                </svg>
+                                Резюме
+                            </h3>
+                            <div class="resume-section">
+                                {% if resume_file %}
+                                    <div class="resume-file">
+                                        <div class="file-preview">
+                                            <svg class="file-icon" viewBox="0 0 24 24">
+                                                <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                                            </svg>
+                                            <div class="file-info">
+                                                <div class="file-name">Файл резюме</div>
+                                                <div class="file-details">{{ resume_file.name|slice:"8:" }}</div>
+                                            </div>
+                                        </div>
+                                        <a href="{% url 'MyProfile:view_resume' profile_id %}"
+                                           target="_blank"
+                                           class="button button--outline button--sm">
+                                            <svg class="button-icon" viewBox="0 0 24 24">
+                                                <path d="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z"/>
+                                            </svg>
+                                            Просмотр
+                                        </a>
+                                    </div>
+                                {% else %}
+                                    <div class="empty-state">
+                                        <svg class="empty-icon" viewBox="0 0 24 24">
+                                            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                                        </svg>
+                                        <div class="empty-text">Резюме не загружено</div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Проекты -->
+                    <div class="profile-section">
+                        <div class="section-card">
+                            <h3 class="section-title">
+                                <svg class="title-icon" viewBox="0 0 24 24">
+                                    <path d="M10,2H14A2,2 0 0,1 16,4V6H20A2,2 0 0,1 22,8V19A2,2 0 0,1 20,21H4C2.89,21 2,20.1 2,19V8C2,6.89 2.89,6 4,6H8V4C8,2.89 8.89,2 10,2M14,6V4H10V6H14Z"/>
+                                </svg>
+                                Участие в проектах
+                            </h3>
+                            <div class="projects-section">
+                                {% if project_list %}
+                                    <div class="projects-list">
+                                        {% for project in project_list %}
+                                            <div class="project-item" >
+                                                <div class="project-content">
+                                                    <h4 class="project-name">{{project.project_name}}</h4>
+                                                    {% if project.project_description %}
+                                                    <p class="project-description">{{project.project_description|truncatechars:50}}</p>
+                                                    {% endif %}
+                                                </div>
+                                                <a class="project-badge" href="{% url 'core:project_detail' project.id %}">Подробнее</a>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <div class="empty-state">
+                                        <svg class="empty-icon" viewBox="0 0 24 24">
+                                            <path d="M10,2H14A2,2 0 0,1 16,4V6H20A2,2 0 0,1 22,8V19A2,2 0 0,1 20,21H4C2.89,21 2,20.1 2,19V8C2,6.89 2.89,6 4,6H8V4C8,2.89 8.89,2 10,2M14,6V4H10V6H14Z"/>
+                                        </svg>
+                                        <div class="empty-text">Нет активных проектов</div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Дополнительная информация -->
+                {% if extrainfo %}
+                <div class="profile-section full-width">
+                    <div class="section-card">
+                        <h3 class="section-title">
+                            <svg class="title-icon" viewBox="0 0 24 24">
+                                <path d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/>
+                            </svg>
+                            Дополнительная информация
+                        </h3>
+                        <div class="extra-info">
+                            <p>{{extrainfo}}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Кнопки действий -->
+                <div class="profile-actions">
+                    <button class="button button--primary" onclick="window.location.href = 'update_profile'">
+                        <svg class="button-icon" viewBox="0 0 24 24">
+                            <path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"/>
+                        </svg>
+                        Редактировать
+                    </button>
+                    <button class="button button--danger">
+                        <svg class="button-icon" viewBox="0 0 24 24">
+                            <path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"/>
+                        </svg>
+                        Удалить
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</article>
+
+<style>
+.profile-page {
+    padding: 2rem 1rem;
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+
+.profile-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.profile-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.profile-body {
+    padding: 3rem;
+}
+
+/* Profile Header */
+.profile-header {
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.profile-name {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #333;
+    margin: 0 0 0.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.profile-badge {
+    background: #6c757d;
+    color: white;
+    padding: 0.375rem 1rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.profile-birthdate {
+    color: #666;
+    font-size: 1.1rem;
+}
+
+/* Profile Grid */
+.profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.profile-section.full-width {
+    grid-column: 1 / -1;
+}
+
+/* Section Cards */
+.section-card {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 2rem;
+    height: 100%;
+    border: 1px solid #e9ecef;
+}
+
+.section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #6266B5;
+    margin: 0 0 1.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.title-icon {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+/* Contact List */
+.contact-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.contact-item:last-child {
+    border-bottom: none;
+}
+
+.contact-icon {
+    width: 20px;
+    height: 20px;
+    fill: #6266B5;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+}
+
+.contact-link {
+    color: #6266B5;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.contact-link:hover {
+    color: #52559e;
+    text-decoration: underline;
+}
+
+.contact-text {
+    color: #333;
+}
+
+.contact-links {
+    color: #333;
+    line-height: 1.5;
+}
+
+/* Professional Info */
+.professional-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.info-label {
+    color: #333;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.info-value {
+    color: #666;
+    font-size: 1rem;
+}
+
+.info-link {
+    color: #6266B5;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.info-link:hover {
+    color: #52559e;
+    text-decoration: underline;
+}
+
+/* Resume Section */
+.resume-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.resume-file {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.file-preview {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+}
+
+.file-icon {
+    width: 32px;
+    height: 32px;
+    fill: #dc3545;
+}
+
+.file-info {
+    flex: 1;
+}
+
+.file-name {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.file-details {
+    color: #666;
+    font-size: 0.875rem;
+}
+
+/* Projects Section */
+.projects-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.projects-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.project-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.project-item:hover {
+    border-color: #6266B5;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.project-content {
+    flex: 1;
+}
+
+.project-name {
+    font-weight: 600;
+    color: #333;
+    margin: 0 0 0.5rem 0;
+}
+
+.project-description {
+    color: #666;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.project-badge {
+    background: #6266B5;
+    color: white;
+    padding: 0.375rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+/* Extra Info */
+.extra-info {
+    color: #666;
+    line-height: 1.6;
+    font-size: 1rem;
+}
+
+/* Empty States */
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: #666;
+}
+
+.empty-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 1rem;
+    fill: #6c757d;
+    opacity: 0.6;
+}
+
+.empty-text {
+    font-size: 0.95rem;
+}
+
+/* Buttons */
+.profile-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 2px solid #f0f0f0;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    gap: 0.75rem;
+    font-size: 1rem;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.button--primary {
+    background: #6266B5;
+    color: white;
+    border-color: #6266B5;
+}
+
+.button--primary:hover {
+    background: #52559e;
+    border-color: #52559e;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(98, 102, 181, 0.4);
+}
+
+.button--danger {
+    background: #dc3545;
+    color: white;
+    border-color: #dc3545;
+}
+
+.button--danger:hover {
+    background: #c82333;
+    border-color: #c82333;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+}
+
+.button--outline {
+    background: transparent;
+    border-color: #6266B5;
+    color: #6266B5;
+}
+
+.button--outline:hover {
+    background: #6266B5;
+    color: white;
+}
+
+.button--sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
+.button-icon {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .profile-body {
+        padding: 2rem 1.5rem;
+    }
+    
+    .profile-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .profile-name {
+        font-size: 2rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .section-card {
+        padding: 1.5rem;
+    }
+    
+    .resume-file {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .project-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .profile-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .button {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .profile-body {
+        padding: 1.5rem 1rem;
+    }
+    
+    .profile-name {
+        font-size: 1.75rem;
+    }
+    
+    .section-card {
+        padding: 1rem;
+    }
+    
+    .contact-item {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+
+/* Animation */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.profile-card {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.section-card {
+    animation: fadeInUp 0.6s ease-out 0.2s both;
+}
+
+/* Focus states for accessibility */
+.button:focus-visible,
+.contact-link:focus-visible,
+.info-link:focus-visible {
+    outline: 3px solid #6266B5;
+    outline-offset: 2px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Страница профиля загружена');
+    
+    // Добавляем анимацию для элементов проектов
+    const projectItems = document.querySelectorAll('.project-item');
+    projectItems.forEach((item, index) => {
+        item.style.animationDelay = `${0.3 + index * 0.1}s`;
+        item.style.animation = 'fadeInUp 0.5s ease-out forwards';
+        item.style.opacity = '0';
+    });
+    
+    // Интерактивность для карточек проектов
+    projectItems.forEach(item => {
+        item.addEventListener('click', function() {
+            // В будущем можно добавить переход на страницу проекта
+            console.log('Переход к проекту');
+        });
+        
+        item.style.cursor = 'pointer';
+    });
+    
+    // Подтверждение удаления профиля
+    const deleteButton = document.querySelector('.button--danger');
+    if (deleteButton) {
+        deleteButton.addEventListener('click', function(e) {
+            if (!confirm('Вы уверены, что хотите удалить свой профиль? Это действие нельзя отменить.')) {
+                window.location.href = '/MyProfile'
+            }
+            else{
+                window.location.href = 'delete_profile'
+            }
+        });
+    }
+    
+    // Анимация при наведении на секции
+    const sectionCards = document.querySelectorAll('.section-card');
+    sectionCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = '0 8px 25px rgba(0, 0, 0, 0.15)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Работы участников - {{ project.project_name }}</title>
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Работы участников проекта</h1>
+        <a href="{% url 'core:project_detail' project.id %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Назад к проекту
+        </a>
+    </div>
+
+    <!-- Информация о проекте -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">{{ project.project_name }}</h5>
+            <p class="text-muted mb-0">{{ project.project_info|truncatechars:100 }}</p>
+        </div>
+    </div>
+
+    <!-- Фильтры и поиск -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" name="search" 
+                               value="{{ search_query|default:'' }}" 
+                               placeholder="Поиск по участнику или описанию...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="team">
+                        <option value="">Все команды</option>
+                        {% for team in teams %}
+                            <option value="{{ team.id }}" 
+                                    {% if team_filter == team.id|stringformat:"s" %}selected{% endif %}>
+                                {{ team.team_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="status">
+                        <option value="">Все статусы</option>
+                        <option value="evaluated" {% if status_filter == 'evaluated' %}selected{% endif %}>
+                            Оценено
+                        </option>
+                        <option value="not_evaluated" {% if status_filter == 'not_evaluated' %}selected{% endif %}>
+                            Не оценено
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel me-1"></i>Фильтр
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ work_cards.paginator.count }}</h3>
+                    <small>Всего работ</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ work_cards.object_list|length }}</h3>
+                    <small>На странице</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ teams|length }}</h3>
+                    <small>Команд в проекте</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Список карточек работ -->
+    {% if work_cards %}
+        <div class="row">
+            {% for card in work_cards %}
+                <div class="col-12 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <!-- Информация об участнике -->
+                                <div class="col-md-3">
+                                    <h5 class="mb-1">
+                                        <a href="{% url 'MyProfile:view_user_profile' card.user.id %}" 
+                                           class="text-decoration-none">
+                                            {{ card.user.get_name }}
+                                        </a>
+                                    </h5>
+                                    <small class="text-muted">
+                                        <i class="bi bi-people me-1"></i>{{ card.team.team_name }}
+                                    </small>
+                                </div>
+                                
+                                <!-- Описание работы -->
+                                <div class="col-md-4">
+                                    <p class="mb-1">{{ card.short_description|truncatechars:80 }}</p>
+                                    <div class="d-flex gap-2">
+                                        {% if card.work_files %}
+                                            <a href="{{ card.work_files.url }}" target="_blank" 
+                                               class="btn btn-outline-primary btn-sm">
+                                                <i class="bi bi-file-earmark me-1"></i>Файл
+                                            </a>
+                                        {% endif %}
+                                        {% if card.work_link %}
+                                            <a href="{{ card.work_link }}" target="_blank" 
+                                               class="btn btn-outline-info btn-sm">
+                                                <i class="bi bi-link-45deg me-1"></i>Ссылка
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <!-- Статус оценки -->
+                                <div class="col-md-2 text-center">
+                                    {% if card.result %}
+                                        <span class="badge bg-success fs-6">Оценено</span>
+                                        <div class="small text-muted mt-1">
+                                            {{ card.result.get_result_display|truncatechars:30 }}
+                                        </div>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark fs-6">Не оценено</span>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Действия -->
+                                <div class="col-md-3 text-end">
+                                    <div class="btn-group-vertical w-100">
+                                        <a href="{% url 'core:work_card_detail' card.id %}" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-eye me-1"></i>Подробнее
+                                        </a>
+                                        {% if not card.result %}
+                                            <a href="{% url 'core:evaluate_work_card' card.id %}" 
+                                               class="btn btn-success btn-sm">
+                                                <i class="bi bi-star me-1"></i>Оценить
+                                            </a>
+                                        {% else %}
+                                            <a href="{% url 'core:evaluate_work_card' card.id %}" 
+                                               class="btn btn-outline-warning btn-sm">
+                                                <i class="bi bi-pencil me-1"></i>Изменить оценку
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Пагинация -->
+        {% if work_cards.has_other_pages %}
+            <nav aria-label="Навигация по работам">
+                <ul class="pagination justify-content-center">
+                    {% if work_cards.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if team_filter %}&team={{ team_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Первая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ work_cards.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if team_filter %}&team={{ team_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Предыдущая</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Страница {{ work_cards.number }} из {{ work_cards.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if work_cards.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ work_cards.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if team_filter %}&team={{ team_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Следующая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ work_cards.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if team_filter %}&team={{ team_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Последняя</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-clipboard-x fs-1 text-muted mb-3 d-block"></i>
+            <h4 class="text-muted">Нет работ участников</h4>
+            <p class="text-muted">Участники еще не загрузили свои работы.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

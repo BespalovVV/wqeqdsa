@@ -1,0 +1,30 @@
+.border-radius-header {
+    padding: 0.5vw 0.6vw;
+    color: var(--color-primary-dark);
+    border: 1px solid var(--color-primary-dark);
+    border-radius: 6vw;
+    margin: var(--space-md);
+    width: 35vw;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 3vw;
+    font-family: var(--font-inter);
+    text-align: center;
+}
+
+@media (max-width: 1200px) {
+    .border-radius-header {
+        border-radius: 4vw;
+        width: 35vw;
+        font-size: 4vw;
+    }
+}
+
+@media (max-width: 768px) {
+    .border-radius-header {
+        border-radius: 8vw;
+        margin: 4vw;
+        width: 50vw;
+        font-size: 6vw;
+    }
+}

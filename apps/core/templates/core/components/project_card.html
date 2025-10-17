@@ -1,0 +1,32 @@
+<div class="card--hoverable project-card">
+    <div class="project-card-body">
+        <h3 class="project-name">{{ project.project_name }}</h3>
+        <div class="">
+            <span class="badge badge--primary">{{ project.event_type }}</span>
+        </div>
+        
+        <p class="project-description">{{ project.project_info }}</p>
+        
+        <div class="project-skills">
+            {% for skill in project.project_skills.all %}
+            <span class="tag tag--accent">{{ skill.name }}</span>
+            {% endfor %}
+        </div>
+        
+        <div class="project-card-dates">
+            {{ project.project_start|date:"d.m.Y" }} - {{ project.project_end|date:"d.m.Y" }}
+        </div>
+        
+        <div class="project-card-status">
+            <span class="status-badge">
+                {{ project.get_project_status_display }}
+            </span>
+        </div>
+    </div>
+    
+    <div class="project-card-buttons">
+        <a href="{% url 'core:project_detail' project.id %}" class="button button--secondary">
+            Подробнее
+        </a>
+    </div>
+</div>

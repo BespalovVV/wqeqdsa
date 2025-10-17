@@ -1,0 +1,77 @@
+/* Базовые стили пагинации */
+.pagination {
+    margin: 2rem 0;
+    display: flex;
+    justify-content: center;
+}
+
+.pagination__list {
+    display: flex;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex-wrap: wrap;
+}
+
+.pagination__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0 0.75rem;
+    border-radius: var(--border-radius-sm);
+    border: 1px solid var(--color-primary);
+    background-color: var(--color-white);
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.pagination__link:hover {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-white);
+    text-decoration: none;
+}
+
+/* Активный элемент */
+.pagination__item--active .pagination__link {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-white);
+}
+.pagination__item--active .pagination__link:hover {
+    background-color: var(--color-white);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+/* Состояния disabled (можно добавить в шаблон при необходимости) */
+.pagination__item--disabled .pagination__link {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Кнопки "Назад/Вперед" */
+.pagination__item--prev .pagination__link,
+.pagination__item--next .pagination__link {
+    padding: 0 1rem;
+}
+
+/* Адаптивность */
+@media (max-width: 576px) {
+    .pagination__link {
+        min-width: 2rem;
+        height: 2rem;
+        padding: 0 0.5rem;
+        font-size: 0.875rem;
+    }
+    
+    .pagination__item--prev .pagination__link,
+    .pagination__item--next .pagination__link {
+        padding: 0 0.75rem;
+    }
+}

@@ -1,0 +1,659 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Заявки на регистрацию{% endblock %}
+
+{% block content %}
+<div class="registration-requests-container">
+    <div class="registration-requests-card">
+        <div class="requests-header">
+            <h2 class="requests-title">Заявки на регистрацию</h2>
+        </div>
+
+        <div class="requests-body">
+            <!-- Счетчик заявок -->
+            <div class="requests-counter">
+                <h3 class="counter-title">
+                    Всего заявок: <span class="counter-badge">{{ total_requests }}</span>
+                    {% if paginator.num_pages > 1 %}
+                        | Страница {{ pending_users.number }} из {{ paginator.num_pages }}
+                    {% endif %}
+                </h3>
+            </div>
+
+            <!-- Сообщения -->
+            {% if messages %}
+                <div class="messages-container">
+                    {% for message in messages %}
+                        <div class="alert alert--{{ message.tags }}">
+                            <span class="alert-message">{{ message }}</span>
+                            <button type="button" class="alert-close" onclick="this.parentElement.style.display='none'">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if pending_users %}
+                <!-- Таблица заявок -->
+                <div class="table-container">
+                    <table class="requests-table">
+                        <thead>
+                            <tr>
+                                <th class="table-header">Пользователь</th>
+                                <th class="table-header">Email</th>
+                                <th class="table-header">Дата регистрации</th>
+                                <th class="table-header actions-header">Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in pending_users %}
+                                <tr class="table-row">
+                                    <td class="user-cell">
+                                        <div class="user-info">
+                                            <div class="user-avatar">
+                                                {{ user.username|first|upper }}
+                                            </div>
+                                            <strong class="username">{{ user.username }}</strong>
+                                        </div>
+                                    </td>
+                                    <td class="email-cell">{{ user.email }}</td>
+                                    <td class="date-cell">
+                                        <div class="date-info">
+                                            <span class="date">{{ user.date_joined|date:"d.m.Y" }}</span>
+                                            <span class="time">{{ user.date_joined|time:"H:i" }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="actions-cell">
+                                        <div class="actions-buttons">
+                                            <!-- Кнопка принятия -->
+                                            <form method="post" action="{% url 'core:approve_user' user.id %}" class="action-form">
+                                                {% csrf_token %}
+                                                <button type="submit"
+                                                        class="button button--success button--sm"
+                                                        onclick="return confirm('Активировать пользователя {{ user.username }}?')"
+                                                        title="Принять заявку">
+                                                    <svg class="button-icon" viewBox="0 0 24 24">
+                                                        <path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/>
+                                                    </svg>
+                                                    Принять
+                                                </button>
+                                            </form>
+
+                                            <!-- Кнопка отклонения -->
+                                            <form method="post" action="{% url 'core:reject_user' user.id %}" class="action-form">
+                                                {% csrf_token %}
+                                                <button type="submit"
+                                                        class="button button--danger button--sm"
+                                                        onclick="return confirm('Отклонить заявку пользователя {{ user.username }}?\n\nВНИМАНИЕ: Аккаунт будет полностью удален из системы!')"
+                                                        title="Отклонить заявку">
+                                                    <svg class="button-icon" viewBox="0 0 24 24">
+                                                        <path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+                                                    </svg>
+                                                    Отклонить
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Пагинация -->
+                {% if paginator.num_pages > 1 %}
+                    <div class="pagination-container">
+                        <nav class="pagination-nav">
+                            <ul class="pagination">
+                                <!-- Первая страница -->
+                                {% if pending_users.has_previous %}
+                                    <li class="pagination-item">
+                                        <a class="pagination-link pagination-first" href="?page=1" title="Первая страница">
+                                            <svg class="pagination-icon" viewBox="0 0 24 24">
+                                                <path d="M18.41,7.41L17,6L11,12L17,18L18.41,16.59L13.83,12L18.41,7.41M12.41,7.41L11,6L5,12L11,18L12.41,16.59L7.83,12L12.41,7.41Z"/>
+                                            </svg>
+                                        </a>
+                                    </li>
+                                    <li class="pagination-item">
+                                        <a class="pagination-link pagination-prev" href="?page={{ pending_users.previous_page_number }}" title="Предыдущая страница">
+                                            <svg class="pagination-icon" viewBox="0 0 24 24">
+                                                <path d="M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z"/>
+                                            </svg>
+                                        </a>
+                                    </li>
+                                {% endif %}
+
+                                <!-- Номера страниц -->
+                                {% for num in paginator.page_range %}
+                                    {% if num == pending_users.number %}
+                                        <li class="pagination-item pagination-active">
+                                            <span class="pagination-link">{{ num }}</span>
+                                        </li>
+                                    {% elif num > pending_users.number|add:'-3' and num < pending_users.number|add:'3' %}
+                                        <li class="pagination-item">
+                                            <a class="pagination-link" href="?page={{ num }}">{{ num }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+
+                                <!-- Последняя страница -->
+                                {% if pending_users.has_next %}
+                                    <li class="pagination-item">
+                                        <a class="pagination-link pagination-next" href="?page={{ pending_users.next_page_number }}" title="Следующая страница">
+                                            <svg class="pagination-icon" viewBox="0 0 24 24">
+                                                <path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"/>
+                                            </svg>
+                                        </a>
+                                    </li>
+                                    <li class="pagination-item">
+                                        <a class="pagination-link pagination-last" href="?page={{ paginator.num_pages }}" title="Последняя страница">
+                                            <svg class="pagination-icon" viewBox="0 0 24 24">
+                                                <path d="M5.59,7.41L7,6L13,12L7,18L5.59,16.59L10.17,12L5.59,7.41M11.59,7.41L13,6L19,12L13,18L11.59,16.59L16.17,12L11.59,7.41Z"/>
+                                            </svg>
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+
+                        <!-- Информация о пагинации -->
+                        <div class="pagination-info">
+                            Показано {{ pending_users.start_index }}–{{ pending_users.end_index }}
+                            из {{ total_requests }} заявок
+                        </div>
+                    </div>
+                {% endif %}
+
+            {% else %}
+                <!-- Пустое состояние -->
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M10,4H14C17.31,4 19,5.69 19,9V10H5V9C5,5.69 6.69,4 10,4M10,2C6,2 3,4 3,8V10A2,2 0 0,0 1,12V17A2,2 0 0,0 3,19H8A2,2 0 0,0 10,21H14A2,2 0 0,0 16,19H21A2,2 0 0,0 23,17V12A2,2 0 0,0 21,10V8C21,4 18,2 14,2H10M3,12V17H8V12H3M16,12V17H21V12H16Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="empty-title">Нет заявок на рассмотрение</h3>
+                    <p class="empty-text">В данный момент нет пользователей, ожидающих активации аккаунта.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.registration-requests-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+.registration-requests-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.requests-header {
+    background: #6266B5;
+    padding: 1.5rem 2rem;
+}
+
+.requests-title {
+    color: white;
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.requests-body {
+    padding: 2rem;
+}
+
+/* Requests Counter */
+.requests-counter {
+    background: rgba(23, 162, 184, 0.1);
+    border: 1px solid #17a2b8;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.counter-title {
+    margin: 0;
+    color: #0c5460;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.counter-badge {
+    background: #17a2b8;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+
+/* Messages */
+.messages-container {
+    margin-bottom: 2rem;
+}
+
+.alert {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    border-left: 4px solid;
+}
+
+.alert--success {
+    background-color: rgba(40, 167, 69, 0.1);
+    border-left-color: #28a745;
+    color: #155724;
+}
+
+.alert--info {
+    background-color: rgba(23, 162, 184, 0.1);
+    border-left-color: #17a2b8;
+    color: #0c5460;
+}
+
+.alert--warning {
+    background-color: rgba(255, 193, 7, 0.1);
+    border-left-color: #ffc107;
+    color: #856404;
+}
+
+.alert--error,
+.alert--danger {
+    background-color: rgba(220, 53, 69, 0.1);
+    border-left-color: #dc3545;
+    color: #721c24;
+}
+
+.alert-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.alert-close:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.alert-close svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+/* Table Styles */
+.table-container {
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    margin-bottom: 2rem;
+}
+
+.requests-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+.table-header {
+    background: #f8f9fa;
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.actions-header {
+    text-align: center;
+}
+
+.table-row {
+    border-bottom: 1px solid #e9ecef;
+    transition: background-color 0.2s;
+}
+
+.table-row:hover {
+    background-color: #f8f9fa;
+}
+
+.table-row:last-child {
+    border-bottom: none;
+}
+
+.user-cell, .email-cell, .date-cell, .actions-cell {
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+/* User Info */
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #6c757d;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.username {
+    color: #333;
+}
+
+/* Date Info */
+.date-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.date, .time {
+    color: #666;
+    font-size: 0.875rem;
+}
+
+/* Actions */
+.actions-cell {
+    text-align: center;
+}
+
+.actions-buttons {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.action-form {
+    margin: 0;
+}
+
+/* Buttons */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+}
+
+.button--sm {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8rem;
+}
+
+.button--success {
+    background: #28a745;
+    color: white;
+    border-color: #28a745;
+}
+
+.button--success:hover {
+    background: #218838;
+    color: white;
+}
+
+.button--danger {
+    background: #dc3545;
+    color: white;
+    border-color: #dc3545;
+}
+
+.button--danger:hover {
+    background: #c82333;
+    color: white;
+}
+
+.button-icon {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+/* Pagination */
+.pagination-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.pagination-nav {
+    display: flex;
+    justify-content: center;
+}
+
+.pagination {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: 0.25rem;
+}
+
+.pagination-item {
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.pagination-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 0.75rem;
+    text-decoration: none;
+    color: #6266B5;
+    border: 1px solid #dee2e6;
+    background: white;
+    transition: all 0.2s;
+    min-width: 2.5rem;
+}
+
+.pagination-link:hover {
+    background: #f8f9fa;
+    color: #52559e;
+    text-decoration: none;
+}
+
+.pagination-active .pagination-link {
+    background: #6266B5;
+    color: white;
+    border-color: #6266B5;
+}
+
+.pagination-icon {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+.pagination-info {
+    color: #666;
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: #666;
+}
+
+.empty-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1.5rem;
+    fill: #6c757d;
+    opacity: 0.6;
+}
+
+.empty-title {
+    margin: 0 0 1rem 0;
+    color: #666;
+    font-size: 1.25rem;
+}
+
+.empty-text {
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .registration-requests-container {
+        padding: 1rem;
+    }
+    
+    .requests-header {
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .requests-body {
+        padding: 1.5rem;
+    }
+    
+    .requests-title {
+        font-size: 1.25rem;
+    }
+    
+    .actions-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .action-form {
+        width: 100%;
+    }
+    
+    .action-form .button {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .user-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .table-header, .user-cell, .email-cell, .date-cell, .actions-cell {
+        padding: 0.75rem 0.5rem;
+    }
+    
+    .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .requests-body {
+        padding: 1rem;
+    }
+    
+    .counter-title {
+        font-size: 1rem;
+    }
+    
+    .empty-state {
+        padding: 2rem 1rem;
+    }
+    
+    .empty-icon {
+        width: 48px;
+        height: 48px;
+    }
+}
+
+/* Focus states for accessibility */
+.button:focus-visible,
+.pagination-link:focus-visible {
+    outline: 2px solid #6266B5;
+    outline-offset: 2px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Страница заявок на регистрацию загружена');
+
+    // Добавляем подтверждение для всех форм
+    const forms = document.querySelectorAll('.action-form');
+    forms.forEach(form => {
+        const button = form.querySelector('button[type="submit"]');
+        if (button) {
+            button.addEventListener('click', function(e) {
+                // Подтверждение уже настроено через onclick, но можно добавить дополнительную логику
+                console.log('Обработка действия для пользователя');
+            });
+        }
+    });
+
+    // Добавляем индикатор загрузки при отправке форм
+    forms.forEach(form => {
+        form.addEventListener('submit', function() {
+            const button = this.querySelector('button[type="submit"]');
+            if (button) {
+                button.disabled = true;
+                button.innerHTML = '<span>Обработка...</span>';
+            }
+        });
+    });
+
+    // Автоматическое скрытие сообщений через 5 секунд
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+        setTimeout(() => {
+            if (alert.parentElement) {
+                alert.style.opacity = '0';
+                setTimeout(() => {
+                    if (alert.parentElement) {
+                        alert.remove();
+                    }
+                }, 300);
+            }
+        }, 5000);
+    });
+});
+</script>
+{% endblock %}

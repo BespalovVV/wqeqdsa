@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Команды проекта {{ project.project_name }}</title>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Заголовок и навигация -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-1">Команды проекта</h1>
+                    <p class="text-muted mb-0">{{ project.project_name }}</p>
+                </div>
+                <a href="{% url 'core:project_detail' project.id %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Вернуться к проекту
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Информация о настройках команд -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>Режим создания команд:</strong>
+                        {% if team_creation_mode == 'author_only' %}
+                            <span class="badge bg-primary ms-2">Только авторы</span>
+                        {% else %}
+                            <span class="badge bg-success ms-2">Участники</span>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Максимум участников в команде:</strong>
+                        <span class="badge bg-secondary ms-2">{{ max_team_size }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Действия -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card text-center bg-light">
+                <div class="card-body py-3">
+                    <h5 class="card-title text-primary mb-1">{{ project_teams.count }}</h5>
+                    <p class="card-text small mb-0">Команд{{ project_teams.count|pluralize:"а,ы," }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="d-flex flex-column gap-2">
+                {% if not user_team %}
+                    {% if team_creation_mode == 'author_only' and is_author and can_create_team %}
+                        <a href="{% url 'core:project_teams_create' project.id %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Создать команду
+                        </a>
+                    {% elif team_creation_mode == 'participants' and is_participant and can_create_team %}
+                        <a href="{% url 'core:project_teams_create' project.id %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Создать команду
+                        </a>
+                    {% elif is_author and can_create_team %}
+                        <a href="{% url 'core:project_teams_create' project.id %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Создать команду
+                        </a>
+                    {% elif not can_create_team and not is_author %}
+                        <div class="alert alert-warning p-2 mb-0">
+                            <small><i class="bi bi-info-circle"></i> Вы уже капитан команды в этом проекте</small>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="alert alert-info p-2 mb-0">
+                        <small><i class="bi bi-people-fill"></i> Вы состоите в команде "{{ user_team.team_name }}"</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Ваша команда (если есть) -->
+    {% if user_team %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-people-fill"></i> Ваша команда
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h6 class="card-title">{{ user_team.team_name }}</h6>
+                            <p class="card-text">{{ user_team.team_info|default:"Описание не указано" }}</p>
+                            {% if user_team.team_lfg_message %}
+                            <p class="text-muted small">
+                                <strong>Сообщение для поиска участников:</strong> {{ user_team.team_lfg_message }}
+                            </p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="btn-group-vertical">
+                                <a href="{% url 'core:team_detailed' project.id user_team.id %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-eye"></i> Подробнее
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Список всех команд -->
+    <div class="row">
+        <div class="col-12">
+            <h4 class="mb-3">Все команды проекта</h4>
+
+            {% if project_teams %}
+                <div class="row g-4">
+                    {% for team in project_teams %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 {% if team == user_team %}border-success{% endif %}">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">
+                                    <a href="{% url 'core:team_detailed' project.id team.id %}"
+                                       class="text-decoration-none">
+                                        {{ team.team_name }}
+                                    </a>
+                                </h6>
+                                {% if team == user_team %}
+                                <span class="badge bg-success">Ваша команда</span>
+                                {% elif team.members_count >= max_team_size %}
+                                <span class="badge bg-danger">Полная</span>
+                                {% elif team.is_looking_for_group %}
+                                <span class="badge bg-warning">Ищет участников</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Закрытая</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="card-body">
+                                <!-- Капитан команды -->
+                                <div class="mb-3">
+                                    <small class="text-muted">Капитан:</small>
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-person-badge text-warning me-2"></i>
+                                        <strong>{{ team.team_captain.get_full_name|default:team.team_captain.username }}</strong>
+                                    </div>
+                                </div>
+
+                                <!-- Описание команды -->
+                                {% if team.team_info %}
+                                <p class="card-text small text-muted">{{ team.team_info|truncatechars:100 }}</p>
+                                {% endif %}
+
+                                <!-- Сообщение для поиска -->
+                                {% if team.team_lfg_message and team.is_looking_for_group %}
+                                <div class="alert alert-warning py-2 small">
+                                    <strong>Ищем:</strong> {{ team.team_lfg_message|truncatechars:80 }}
+                                </div>
+                                {% endif %}
+
+                                <!-- Состав команды -->
+                                <div class="mb-3">
+                                    <small class="text-muted">Состав ({{ team.members_count }}/{{ max_team_size }}):</small>
+                                    <div class="mt-1">
+                                        {% for member in team.team_members.all|slice:":3" %}
+                                        <span class="badge bg-light text-dark me-1">
+                                            {{ member.get_full_name|default:member.username }}
+                                        </span>
+                                        {% endfor %}
+                                        {% if team.members_count > 3 %}
+                                        <span class="badge bg-secondary">+{{ team.members_count|add:"-3" }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Прогресс заполнения команды -->
+                                <div class="mb-3">
+                                    <div class="progress" style="height: 6px;">
+                                        {% widthratio team.members_count max_team_size 100 as progress_width %}
+                                        <div class="progress-bar
+                                            {% if team.members_count >= max_team_size %}bg-danger
+                                            {% elif progress_width >= 80 %}bg-warning
+                                            {% else %}bg-success{% endif %}"
+                                             style="width: {{ progress_width }}%">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-footer bg-transparent">
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'core:team_detailed' project.id team.id %}"
+                                       class="btn btn-outline-primary btn-sm flex-fill">
+                                        <i class="bi bi-eye"></i> Подробнее
+                                    </a>
+
+                                    {% if team != user_team and team.is_looking_for_group and team.members_count < max_team_size %}
+                                        {% if can_join_teams %}
+                                            <form method="post" action="{% url 'core:join_team' %}" style="display: inline;">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="team_pk" value="{{ team.id }}">
+                                                <button type="submit" class="btn btn-success btn-sm" title="Подать заявку">
+                                                    <i class="bi bi-plus"></i>
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <button class="btn btn-secondary btn-sm" disabled title="Вы уже состоите в команде">
+                                                <i class="bi bi-lock"></i>
+                                            </button>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-people display-4 text-muted mb-3"></i>
+                    <h4 class="text-muted">Команд пока нет</h4>
+                    <p class="text-muted">
+                        {% if team_creation_mode == 'author_only' %}
+                            Команды создаются авторами проекта.
+                        {% else %}
+                            Участники могут создавать команды самостоятельно.
+                        {% endif %}
+                    </p>
+
+                    {% if not user_team %}
+                        {% if team_creation_mode == 'author_only' and is_author and can_create_team %}
+                            <a href="{% url 'core:project_teams_create' project.id %}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Создать первую команду
+                            </a>
+                        {% elif team_creation_mode == 'participants' and is_participant and can_create_team %}
+                            <a href="{% url 'core:project_teams_create' project.id %}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Создать первую команду
+                            </a>
+                        {% elif is_author and can_create_team %}
+                            <a href="{% url 'core:project_teams_create' project.id %}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Создать первую команду
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.progress {
+    border-radius: 10px;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.alert-warning {
+    border-left: 4px solid #ffc107;
+}
+
+.card-header h6 a {
+    color: inherit;
+}
+
+.card-header h6 a:hover {
+    color: #0d6efd;
+}
+</style>
+{% endblock %}

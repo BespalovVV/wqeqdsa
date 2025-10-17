@@ -1,0 +1,12 @@
+.main-container {
+    width: 100vw;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: var(--space-md);
+}
+
+.empty-state {
+    text-align: center;
+    padding: var(--space-lg);
+    color: var(--color-text);
+}

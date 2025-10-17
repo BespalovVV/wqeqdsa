@@ -1,0 +1,14 @@
+.project-cards-space-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    justify-items: center;
+    align-items: center;
+    width: 100vw;
+    margin: 0 auto;
+    gap: 2vw
+}
+@media (max-width: 768px) {
+    .project-cards-space-grid {
+        grid-template-columns: 1fr;
+    }
+}

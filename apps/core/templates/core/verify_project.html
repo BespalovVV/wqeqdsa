@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}<title>Верификация проекта - {{ verification_request.project.project_name }}</title>{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-shield-check me-2"></i>Верификация результатов проекта
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ verification_request.project.project_name }}</h5>
+                            <p class="text-muted">{{ verification_request.project.project_info|truncatechars:200 }}</p>
+                            <div class="text-muted small">
+                                <strong>Автор заявки:</strong> {{ verification_request.requested_by.get_name }} |
+                                <strong>Подано:</strong> {{ verification_request.created_at|date:"d.m.Y H:i" }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="mb-3">Результаты участников ({{ results|length }})</h6>
+                    
+                    {% for result in results %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-3">
+                                        <h6 class="mb-1">{{ result.user.get_name }}</h6>
+                                        <small class="text-muted">{{ result.users_team }}</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-2">
+                                            {% if result.score_value %}
+                                                <span class="badge bg-primary">Балл: {{ result.score_value }}</span>
+                                            {% endif %}
+                                            {% if result.text_value %}
+                                                <span class="badge bg-info">{{ result.text_value }}</span>
+                                            {% endif %}
+                                        </div>
+                                        {% if result.comment_value %}
+                                            <small class="text-muted">{{ result.comment_value|truncatechars:100 }}</small>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-3 text-end">
+                                        <span class="badge bg-warning">{{ result.get_verification_status_display }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+
+                    <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="moderator_comment" class="form-label fw-bold">
+                                Комментарий модератора (необязательно)
+                            </label>
+                            <textarea class="form-control" name="moderator_comment" id="moderator_comment" rows="3"
+                                      placeholder="Комментарий к решению..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'core:moderator_verification_panel' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Назад к списку
+                            </a>
+                            <div>
+                                <button type="submit" name="action" value="reject" class="btn btn-danger me-2">
+                                    <i class="bi bi-x-circle me-1"></i>Отклонить
+                                </button>
+                                <button type="submit" name="action" value="approve" class="btn btn-success">
+                                    <i class="bi bi-check-circle me-1"></i>Одобрить все результаты
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

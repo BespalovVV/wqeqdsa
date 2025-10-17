@@ -1,0 +1,177 @@
+/* Стили для страницы изменения статуса проекта */
+.status-change-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+.status-change-layout {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.status-change-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e3e8f0;
+    width: 100%;
+    max-width: 500px;
+}
+
+.status-change-content {
+    padding: 2rem;
+}
+
+.status-change-title {
+    margin: 0 0 1rem 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1a202c;
+    text-align: center;
+}
+
+.status-change-info {
+    margin: 0 0 1.5rem 0;
+    color: #718096;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.status-change-info strong {
+    color: #4a5568;
+    font-weight: 600;
+}
+
+.status-change-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #4a5568;
+    font-size: 0.95rem;
+}
+
+.form-select {
+    padding: 0.75rem;
+    border: 2px solid #e3e8f0;
+    border-radius: 8px;
+    font-size: 1rem;
+    background: white;
+    transition: all 0.2s ease;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23718096'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px;
+}
+
+.form-select:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-textarea {
+    padding: 0.75rem;
+    border: 2px solid #e3e8f0;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 100px;
+    transition: all 0.2s ease;
+}
+
+.form-textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-textarea::placeholder {
+    color: #a0aec0;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 1rem;
+}
+
+/* Анимации */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.status-change-card {
+    animation: fadeInUp 0.4s ease-out;
+}
+
+/* Адаптивность */
+@media (max-width: 640px) {
+    .status-change-container {
+        padding: 1rem;
+    }
+    
+    .status-change-content {
+        padding: 1.5rem;
+    }
+    
+    .status-change-title {
+        font-size: 1.25rem;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+}
+
+/* Состояния валидации */
+.form-select:invalid,
+.form-textarea:invalid {
+    border-color: #e53e3e;
+}
+
+.form-select:focus:invalid,
+.form-textarea:focus:invalid {
+    box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.1);
+}
+
+/* Кастомный скроллбар */
+.form-select::-webkit-scrollbar {
+    width: 8px;
+}
+
+.form-select::-webkit-scrollbar-track {
+    background: #f7fafc;
+    border-radius: 4px;
+}
+
+.form-select::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 4px;
+}
+
+.form-select::-webkit-scrollbar-thumb:hover {
+    background: #a0aec0;
+}

@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Управление авторами - {{ project.project_name }}</title>
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Управление авторами проекта</h1>
+        <a href="{% url 'core:project_detail' project.id %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Назад к проекту
+        </a>
+    </div>
+
+    <!-- Информация о проекте -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">{{ project.project_name }}</h5>
+            <p class="text-muted mb-0">{{ project.project_info|truncatechars:100 }}</p>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ current_authors|length }}</h3>
+                    <small>Текущих авторов</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ potential_authors.paginator.count }}</h3>
+                    <small>Потенциальных авторов</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ project.project_participants.count }}</h3>
+                    <small>Всего участников</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Текущие авторы -->
+    <div class="mb-5">
+        <h3 class="mb-4">
+            <i class="bi bi-star me-2"></i>Текущие авторы
+            <span class="badge bg-primary">{{ current_authors|length }}</span>
+        </h3>
+        
+        <div class="row">
+            {% for author in current_authors %}
+                <div class="col-12 mb-3">
+                    <div class="card border-warning">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-1 text-center">
+                                    <i class="bi bi-star-fill text-warning fs-2"></i>
+                                </div>
+                                <div class="col-md-5">
+                                    <h5 class="mb-1">
+                                        <a href="{% url 'MyProfile:view_user_profile' author.id %}" class="text-decoration-none">
+                                            {{ author.get_name }}
+                                        </a>
+                                    </h5>
+                                    <small class="text-muted">
+                                        <i class="bi bi-at me-1"></i>{{ author.username }}
+                                    </small>
+                                </div>
+                                <div class="col-md-3">
+                                    <span class="badge bg-warning text-dark fs-6">Автор проекта</span>
+                                </div>
+                                <div class="col-md-3 text-end">
+                                    {% if current_authors|length > 1 %}
+                                        <button type="button" class="btn btn-outline-danger btn-sm"
+                                                onclick="confirmRemoveAuthor('{{ author.get_name }}', {{ author.id }})">
+                                            <i class="bi bi-person-dash me-1"></i>
+                                            {% if author == request.user %}Покинуть авторство{% else %}Удалить автора{% endif %}
+                                        </button>
+                                    {% else %}
+                                        <small class="text-muted">Единственный автор</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Поиск участников -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row">
+                <div class="col-md-10">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" name="search" 
+                               value="{{ search_query|default:'' }}" 
+                               placeholder="Поиск участников для добавления в авторы...">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Найти</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Потенциальные авторы -->
+    {% if potential_authors %}
+        <div class="mb-5">
+            <h3 class="mb-4">
+                <i class="bi bi-person-plus me-2"></i>Добавить в авторы
+                <span class="badge bg-success">{{ potential_authors.paginator.count }}</span>
+            </h3>
+            
+            {% for participant in potential_authors %}
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-1 text-center">
+                                <i class="bi bi-person-circle text-primary fs-2"></i>
+                            </div>
+                            <div class="col-md-5">
+                                <h5 class="mb-1">
+                                    <a href="{% url 'MyProfile:view_user_profile' participant.id %}" class="text-decoration-none">
+                                        {{ participant.get_name }}
+                                    </a>
+                                </h5>
+                                <small class="text-muted">
+                                    <i class="bi bi-at me-1"></i>{{ participant.username }}
+                                </small>
+                            </div>
+                            <div class="col-md-3">
+                                <span class="badge bg-success fs-6">Участник проекта</span>
+                            </div>
+                            <div class="col-md-3 text-end">
+                                <button type="button" class="btn btn-success btn-sm"
+                                        onclick="confirmAddAuthor('{{ participant.get_name }}', {{ participant.id }})">
+                                    <i class="bi bi-star me-1"></i>Добавить в авторы
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Пагинация -->
+        {% if potential_authors.has_other_pages %}
+            <nav aria-label="Навигация по участникам">
+                <ul class="pagination justify-content-center">
+                    {% if potential_authors.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}">Первая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ potential_authors.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Предыдущая</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Страница {{ potential_authors.number }} из {{ potential_authors.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if potential_authors.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ potential_authors.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Следующая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ potential_authors.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}">Последняя</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-person-check fs-1 text-muted mb-3 d-block"></i>
+            <h4 class="text-muted">Нет доступных участников</h4>
+            <p class="text-muted">Все участники проекта уже являются авторами, либо нет участников для добавления.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Модальные окна -->
+<div class="modal fade" id="addAuthorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Добавить автора</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы уверены, что хотите добавить <strong id="add-author-name"></strong> в авторы проекта?</p>
+                <div class="alert alert-info">
+                    <small>Авторы проекта получают полные права на управление проектом, включая изменение статуса, управление участниками и командами.</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <form id="add-author-form" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">Добавить в авторы</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="removeAuthorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Удалить автора</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы уверены, что хотите удалить <strong id="remove-author-name"></strong> из авторов проекта?</p>
+                <div class="alert alert-warning">
+                    <small>Пользователь потеряет права на управление проектом, но останется участником.</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <form id="remove-author-form" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Удалить из авторов</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmAddAuthor(authorName, authorId) {
+    const modal = new bootstrap.Modal(document.getElementById('addAuthorModal'));
+    const form = document.getElementById('add-author-form');
+    const nameElement = document.getElementById('add-author-name');
+    
+    form.action = `{% url 'core:add_project_author' project.id 0 %}`.replace('0', authorId);
+    nameElement.textContent = authorName;
+    
+    modal.show();
+}
+
+function confirmRemoveAuthor(authorName, authorId) {
+    const modal = new bootstrap.Modal(document.getElementById('removeAuthorModal'));
+    const form = document.getElementById('remove-author-form');
+    const nameElement = document.getElementById('remove-author-name');
+    
+    form.action = `{% url 'core:remove_project_author' project.id 0 %}`.replace('0', authorId);
+    nameElement.textContent = authorName;
+    
+    modal.show();
+}
+</script>
+{% endblock %}

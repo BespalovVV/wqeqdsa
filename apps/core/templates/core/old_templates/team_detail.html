@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>{{ team.team_name }} - Команда проекта</title>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Навигация -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'core:project_detail' project.id %}">{{ project.project_name }}</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'core:project_teams' project.id %}">Команды</a>
+                    </li>
+                    <li class="breadcrumb-item active">{{ team.team_name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Заголовок команды -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-1">{{ team.team_name }}</h1>
+                    {% if is_in_team %}
+                        <span class="badge bg-success">Ваша команда</span>
+                    {% elif team.team_members.count >= max_team_size %}
+                        <span class="badge bg-danger">Команда полная</span>
+                    {% elif team.is_looking_for_group %}
+                        <span class="badge bg-warning">Ищет участников</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Закрытая команда</span>
+                    {% endif %}
+                </div>
+                <a href="{% url 'core:project_teams' project.id %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> К командам проекта
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-lg-8">
+            <!-- Информация о команде -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">О команде</h5>
+                    {% if team.team_info %}
+                        <p class="card-text">{{ team.team_info }}</p>
+                    {% else %}
+                        <p class="text-muted">Описание команды не указано</p>
+                    {% endif %}
+
+                    {% if team.team_lfg_message and team.is_looking_for_group %}
+                    <div class="alert alert-warning mt-3">
+                        <h6 class="alert-heading">Ищем участников:</h6>
+                        <p class="mb-0">{{ team.team_lfg_message }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Состав команды -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Состав команды ({{ team.team_members.count }}/{{ max_team_size }})</h5>
+                    <div class="progress" style="width: 100px; height: 8px;">
+                        {% widthratio team.team_members.count max_team_size 100 as progress_width %}
+                        <div class="progress-bar
+                            {% if team.team_members.count >= max_team_size %}bg-danger
+                            {% elif progress_width >= 80 %}bg-warning
+                            {% else %}bg-success{% endif %}"
+                             style="width: {{ progress_width }}%">
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for member in team.team_members.all %}
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 border rounded">
+                                <div class="me-3">
+                                    {% if member == team.team_captain %}
+                                        <i class="bi bi-person-badge text-warning fs-4"></i>
+                                    {% else %}
+                                        <i class="bi bi-person text-secondary fs-4"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">{{ member.get_full_name|default:member.username }}</h6>
+                                    <small class="text-muted">
+                                        {% if member == team.team_captain %}
+                                            Капитан команды
+                                        {% else %}
+                                            Участник
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <div>
+                                    <a href="#" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Заявки на вступление (для капитана) -->
+            {% if is_captain and pending_applications %}
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock"></i> Заявки на вступление ({{ pending_applications.count }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for application in pending_applications %}
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ application.user.get_full_name|default:application.user.username }}</h6>
+                                    <p class="card-text small text-muted">
+                                        Подал заявку: {{ application.pub_date|date:"d.m.Y H:i" }}
+                                    </p>
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'core:team_accept_or_deny_applicant' application.id %}"
+                                           class="btn btn-success btn-sm">
+                                            <i class="bi bi-check"></i> Принять
+                                        </a>
+                                        <a href="{% url 'core:team_accept_or_deny_applicant' application.id %}"
+                                           class="btn btn-danger btn-sm">
+                                            <i class="bi bi-x"></i> Отклонить
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Боковая панель -->
+        <div class="col-lg-4">
+            <!-- Статус пользователя -->
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    {% if is_in_team %}
+                        <i class="bi bi-check-circle-fill text-success display-4 mb-3"></i>
+                        <h5 class="text-success">Вы в команде!</h5>
+                        {% if is_captain %}
+                        <p class="text-muted">Вы капитан этой команды</p>
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'core:project_teams_applications' team.id %}" class="btn btn-primary">
+                                <i class="bi bi-people"></i> Управление заявками
+                            </a>
+                            <a href="{% url 'core:manage_team_members' project.id team.id %}" class="btn btn-outline-warning">
+                                <i class="bi bi-person-gear"></i> Управление участниками
+                            </a>
+                            <a href="{% url 'core:edit_team' project.id team.id %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-pencil"></i> Редактировать команду
+                            </a>
+                            <button type="button" class="btn btn-outline-danger" onclick="confirmDeleteTeam()">
+                                <i class="bi bi-trash"></i> Удалить команду
+                            </button>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">Вы участник команды</p>
+                        {% endif %}
+                    {% else %}
+                        {% if team_application %}
+                            {% if team_application.status == 'pen' %}
+                                <i class="bi bi-clock text-warning display-4 mb-3"></i>
+                                <h5 class="text-warning">Заявка отправлена</h5>
+                                <p class="text-muted">Ожидайте решения капитана команды</p>
+                            {% elif team_application.status == 'acc' %}
+                                <i class="bi bi-check-circle text-success display-4 mb-3"></i>
+                                <h5 class="text-success">Заявка принята</h5>
+                                <p class="text-muted">Вы приняты в команду!</p>
+                            {% elif team_application.status == 'den' %}
+                                <i class="bi bi-x-circle text-danger display-4 mb-3"></i>
+                                <h5 class="text-danger">Заявка отклонена</h5>
+                                <p class="text-muted">К сожалению, ваша заявка была отклонена</p>
+                            {% endif %}
+                        {% else %}
+                            {% if team.is_looking_for_group and team.team_members.count < max_team_size %}
+                                {% if can_join_teams %}
+                                    <i class="bi bi-plus-circle text-primary display-4 mb-3"></i>
+                                    <h5>Присоединиться к команде</h5>
+                                    <p class="text-muted">Отправьте заявку на вступление</p>
+                                    <form method="post" action="{% url 'core:join_team_view' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="team_pk" value="{{ team.id }}">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="bi bi-send"></i> Отправить заявку
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <i class="bi bi-info-circle text-info display-4 mb-3"></i>
+                                    <h5 class="text-info">Вы уже в команде</h5>
+                                    <p class="text-muted">Вы уже состоите в другой команде этого проекта</p>
+                                    <a href="{% url 'core:project_teams' project.id %}" class="btn btn-outline-primary">
+                                        Посмотреть вашу команду
+                                    </a>
+                                {% endif %}
+                            {% else %}
+                                <i class="bi bi-lock text-secondary display-4 mb-3"></i>
+                                <h5 class="text-secondary">Команда недоступна</h5>
+                                <p class="text-muted">
+                                    {% if team.team_members.count >= max_team_size %}
+                                        Команда полная
+                                    {% else %}
+                                        Команда не ищет новых участников
+                                    {% endif %}
+                                </p>
+                            {% endif %}
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Информация о проекте -->
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title">Проект</h6>
+                    <p class="card-text">{{ project.project_name }}</p>
+                    <p class="text-muted small">{{ project.project_info|truncatechars:100 }}</p>
+                    <a href="{% url 'core:project_detail' project.id %}" class="btn btn-outline-primary btn-sm">
+                        Перейти к проекту
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно удаления команды -->
+<div class="modal fade" id="deleteTeamModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Удалить команду</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы уверены, что хотите удалить команду <strong>{{ team.team_name }}</strong>?</p>
+                <p class="text-danger small">Это действие нельзя отменить. Все участники будут исключены из команды.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <form method="post" action="{% url 'core:delete_team' project.id team.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Удалить команду</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.progress {
+    border-radius: 10px;
+}
+
+.breadcrumb {
+    background-color: transparent;
+    padding: 0;
+}
+
+.alert-warning {
+    border-left: 4px solid #ffc107;
+}
+
+.d-grid .btn {
+    margin-bottom: 0.5rem;
+}
+
+.d-grid .btn:last-child {
+    margin-bottom: 0;
+}
+</style>
+
+<script>
+function confirmDeleteTeam() {
+    const modal = new bootstrap.Modal(document.getElementById('deleteTeamModal'));
+    modal.show();
+}
+</script>
+{% endblock %}

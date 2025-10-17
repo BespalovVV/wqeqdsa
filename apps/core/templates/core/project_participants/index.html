@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}
+{% load static %}
+    <title>Участники проекта - {{ project.project_name }}</title>
+{% endblock %}
+{% block content %}
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+
+    {% if user.is_authenticated %}
+        {% if is_author %}
+            <div class="project-members-page">
+                <!-- Заголовок -->
+                <div class="project-container">
+                    <h1 class="project-header">Участники проекта "{{ project.project_name }}"</h1>
+                    <a class="button button--primary" href="{% url 'core:project_detail' project.id %}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-double-left" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M8.354 1.646a.5.5 0 0 1 0 .708L2.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+                        <path fill-rule="evenodd" d="M12.354 1.646a.5.5 0 0 1 0 .708L6.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+                        </svg> Вернуться к проекту
+                    </a>
+                </div>
+
+                {% if project_participants %}
+                    <!-- Статистика участников -->
+                    <div class="stats-grid">
+                        <article class="stats-card">
+                            <div class="stats-card__content">
+                                <div class="stats-card__value">{{ project_participants.paginator.count }}</div>
+                                <div class="stats-card__label">Всего участников</div>
+                            </div>
+                        </article>
+                        <article class="stats-card">
+                            <div class="stats-card__content">
+                                <div class="stats-card__value">
+                                    {% with current_count=project_participants.object_list|length %}
+                                        {{ current_count }}
+                                    {% endwith %}
+                                </div>
+                                <div class="stats-card__label">На странице</div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Список участников -->
+                    <div class="members-list">
+                        {% for participant in project_participants %}
+                            <div class="member-card">
+                                <div class="member-card__icon">
+                                    <span class="icon icon--person"></span>
+                                </div>
+                                
+                                <div class="member-card__info">
+                                    <h3 class="member-card__name">
+                                        <a href="{% url 'MyProfile:view_user_profile' participant.id %}">
+                                            {{ participant.get_name }}
+                                        </a>
+                                    </h3>
+                                    <p class="member-card__username">
+                                        <span class="icon icon--at"></span>{{ participant.username }}
+                                    </p>
+                                </div>
+                                
+                                <div class="member-card__email">
+                                    {% if participant.email %}
+                                        <p class="member-card__email-text">
+                                            <span class="icon icon--envelope"></span>{{ participant.email }}
+                                        </p>
+                                    {% else %}
+                                        <p class="member-card__email-text">Email не указан</p>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="member-card__actions">
+                                    <a href="{% url 'MyProfile:view_user_profile' participant.id %}"
+                                        class="button button--secondary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye" viewBox="0 0 16 16">
+                                        <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                                        <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+                                        </svg>Профиль
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state__icon">
+                            <span class="icon icon--people"></span>
+                        </div>
+                        <h3 class="empty-state__title">Участников пока нет</h3>
+                        <p class="empty-state__text">В проекте пока нет участников. Рассмотрите заявки или пригласите участников.</p>
+                        <a href="{% url 'core:check_applicants_for_project' project.id %}" class="project-button">
+                            Посмотреть заявки
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="access-denied">
+                <div class="access-denied__icon">
+                    <span class="icon icon--warning"></span>
+                </div>
+                <h3 class="access-denied__title">Доступ ограничен</h3>
+                <p class="access-denied__text">Только автор проекта может просматривать участников.</p>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="access-denied">
+            <div class="access-denied__icon">
+                <span class="icon icon--lock"></span>
+            </div>
+            <h3 class="access-denied__title">Требуется авторизация</h3>
+            <p class="access-denied__text">Войдите в систему, чтобы просматривать эту страницу.</p>
+            <a href="{% url 'login' %}" class="button button--primary">Войти</a>
+        </div>
+    {% endif %}
+{% endblock %}

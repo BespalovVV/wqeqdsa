@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Верификация результата - {{ result.user.get_name }}</title>
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-shield-check me-2"></i>Верификация результата участника
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Информация о проекте -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ verification_request.project.project_name }}</h5>
+                            <p class="text-muted">{{ verification_request.project.project_info|truncatechars:150 }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Информация об участнике -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">Участник</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <strong>Имя:</strong> {{ result.user.get_name }}
+                                    </div>
+                                    <div class="mb-2">
+                                        <strong>Username:</strong> {{ result.user.username }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <strong>Команда:</strong> {{ result.users_team|default:"Без команды" }}
+                                    </div>
+                                    <div class="mb-2">
+                                        <strong>Статус:</strong>
+                                        <span class="badge {{ result.get_status_badge_class }}">
+                                            {{ result.get_verification_status_display }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Результат участника -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">Результат участника</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {% if result.score_value %}
+                                    <div class="mb-3">
+                                        <strong>Балл:</strong>
+                                        <span class="badge bg-primary fs-6">{{ result.score_value }}</span>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if result.text_value %}
+                                    <div class="mb-3">
+                                        <strong>Достижение:</strong>
+                                        <span class="badge bg-info fs-6">{{ result.text_value }}</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <strong>Оценил:</strong> {{ result.created_by.get_name }}
+                                    </div>
+                                    <div class="mb-2">
+                                        <strong>Дата создания:</strong> {{ result.created_at|date:"d.m.Y H:i" }}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {% if result.comment_value %}
+                            <div class="mt-3">
+                                <strong>Комментарий:</strong>
+                                <div class="alert alert-light mt-2">{{ result.comment_value }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Ссылка на работу участника -->
+                    {% if result.work_card %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">Работа участника</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <strong>Описание:</strong>
+                                <p>{{ result.work_card.short_description }}</p>
+                            </div>
+                            <div class="d-flex gap-2">
+                                {% if result.work_card.work_files %}
+                                    <a href="{{ result.work_card.work_files.url }}" target="_blank" 
+                                       class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-file-earmark me-1"></i>Скачать файлы
+                                    </a>
+                                {% endif %}
+                                {% if result.work_card.work_link %}
+                                    <a href="{{ result.work_card.work_link }}" target="_blank" 
+                                       class="btn btn-outline-info btn-sm">
+                                        <i class="bi bi-link-45deg me-1"></i>Перейти к работе
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Форма верификации -->
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="alert alert-info">
+                            <h6><i class="bi bi-info-circle me-2"></i>Действия верификации</h6>
+                            <ul class="mb-0">
+                                <li><strong>Верифицировать:</strong> результат станет видимым участнику</li>
+                                <li><strong>Отклонить:</strong> результат будет скрыт от участника</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'core:verification_detail' verification_request.id %}" 
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Назад к заявке
+                            </a>
+                            <div>
+                                <button type="submit" name="action" value="reject" 
+                                        class="btn btn-danger me-2"
+                                        onclick="return confirm('Вы уверены, что хотите отклонить этот результат?')">
+                                    <i class="bi bi-x-circle me-1"></i>Отклонить результат
+                                </button>
+                                <button type="submit" name="action" value="verify" 
+                                        class="btn btn-success"
+                                        onclick="return confirm('Вы уверены, что хотите верифицировать этот результат?')">
+                                    <i class="bi bi-check-circle me-1"></i>Верифицировать результат
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

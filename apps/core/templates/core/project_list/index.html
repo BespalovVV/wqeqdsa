@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    <title>Мои проекты</title>
+{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/main.css' %}">
+
+<div class="main-container">
+    <!-- Заголовок -->
+    <header class="page-header">
+        <h1 class="border-radius-header">ПРОЕКТЫ</h1>
+        <p class="project-header-description">От студентов и партнёров</p>
+    </header>
+
+    <!-- Фильтры -->
+    <section class="filters-container">
+        <h2 class="filters-title">Фильтр по статусу</h2>
+        <div class="project-filters">
+            <a href="?status=all" class="button button--outline button--primary">Все активные</a>
+            <a href="?status=acc" class="button button--outline button--primary">Принятые</a>
+            <a href="?status=recruitment" class="button button--outline button--primary">Набор участников</a>
+            <a href="?status=team_formation" class="button button--outline button--primary">Формирование команд</a>
+            <a href="?status=active_work" class="button button--outline button--primary">Активная работа</a>
+            <a href="?status=evaluation" class="button button--outline button--primary">Подведение итогов</a>
+            <a href="?status=fin" class="button button--outline button--primary">Завершенные</a>
+        </div>
+    </section>
+
+    <!-- Список проектов -->
+    <section class="project-cards-space-grid">
+        {% if object_list %}
+            {% for project in object_list %}
+                {% include 'core/components/project_card.html' with project=project %}
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state__icon">
+                    <span class="icon icon--folder-open"></span>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-eye-slash" viewBox="0 0 16 16">
+                    <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7.028 7.028 0 0 0-2.79.588l.77.771A5.944 5.944 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.134 13.134 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755-.165.165-.337.328-.517.486l.708.709z"/>
+                    <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829l.822.822zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829z"/>
+                    <path d="M3.35 5.47c-.18.16-.353.322-.518.487A13.134 13.134 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7.029 7.029 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12-.708.708z"/>
+                </svg>
+                <h3 class="empty-state__title">Проектов не найдено</h3>
+                <p class="empty-state__text">Проектов с выбранным статусом пока нет или они на рассмотрении</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Пагинация -->
+    {% if is_paginated %}
+    <nav class="pagination" aria-label="Навигация по страницам">
+        <ul class="pagination__list">
+            {% if page_obj.has_previous %}
+            <li class="pagination__item pagination__item--prev">
+                <a href="?page={{ page_obj.previous_page_number }}{% if current_status != 'all' %}&status={{ current_status }}{% endif %}" 
+                class="pagination__link"
+                aria-label="Предыдущая страница">
+                    <span aria-hidden="true">&larr;</span> Назад
+                </a>
+            </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+            <li class="pagination__item {% if page_obj.number == num %}pagination__item--active{% endif %}">
+                <a href="?page={{ num }}{% if current_status != 'all' %}&status={{ current_status }}{% endif %}" 
+                class="pagination__link"
+                aria-label="Страница {{ num }}{% if page_obj.number == num %}, текущая страница{% endif %}">
+                    {{ num }}
+                </a>
+            </li>
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="pagination__item pagination__item--next">
+                <a href="?page={{ page_obj.next_page_number }}{% if current_status != 'all' %}&status={{ current_status }}{% endif %}" 
+                class="pagination__link"
+                aria-label="Следующая страница">
+                    Вперёд <span aria-hidden="true">&rarr;</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    <!-- Статистика -->
+    <div class="stats-grid">
+        <article class="stats-card">
+            <div class="stats-card__content">
+                <h3 class="stats-card__value">{{ paginator.count }}</h3>
+                <p class="stats-card__label">Всего найдено</p>
+            </div>
+        </article>
+        
+        <article class="stats-card">
+            <div class="stats-card__content">
+                <h3 class="stats-card__value">{{ object_list|length }}</h3>
+                <p class="stats-card__label">На странице</p>
+            </div>
+        </article>
+    </div>
+
+    <!-- Призыв к действию -->
+    <section class="cta-section mt-4">
+        <div class="page-header">
+            <h2 class="border-radius-header">НЕ НАШЛИ ПОДХОДЯЩИЙ?</h2>
+            <p class="project-header-description">СОЗДАЙТЕ СВОЙ!</p>
+        </div>
+        <div class= "footer-conteiner">
+            <img class="footer-img" src="{% static 'project_list/footer-img.png' %}" alt="Создать проект">
+            <a href="{% url 'core:project_create' %}" class="button button--footer button--lg">
+                Создать свой проект
+            </a>
+        </div>
+        
+    </section>
+</div>
+{% endblock %}

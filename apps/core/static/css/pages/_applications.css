@@ -1,0 +1,92 @@
+.application-status {
+    display: inline-block;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: 1rem;
+    font-size: 0.75rem;
+}
+
+.status-pending {
+    background-color: var(--color-warning);
+}
+
+/* Пустое состояние */
+.empty-state {
+    text-align: center;
+    padding: 4rem 1rem;
+    background: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.empty-state__icon {
+    font-size: 3rem;
+    color: #adb5bd;
+    margin-bottom: 1.5rem;
+}
+
+.empty-state__title {
+    margin: 0 0 1rem 0;
+    color: #2c3e50;
+    font-size: 1.5rem;
+}
+
+.empty-state__text {
+    margin: 0 0 1.5rem 0;
+    color: #7f8c8d;
+    font-size: 1rem;
+}
+
+/* Сообщения об ошибках */
+.access-denied {
+    text-align: center;
+    padding: 4rem 1rem;
+    background: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.access-denied__icon {
+    font-size: 3rem;
+    color: #ffc107;
+    margin-bottom: 1.5rem;
+}
+
+.access-denied__title {
+    margin: 0 0 1rem 0;
+    color: #2c3e50;
+    font-size: 1.5rem;
+}
+
+.access-denied__text {
+    margin: 0 0 1.5rem 0;
+    color: #7f8c8d;
+    font-size: 1rem;
+}
+
+/* Адаптивные стили */
+@media (max-width: 768px) {
+    .application-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .application-dates {
+        margin-left: 0;
+        text-align: left;
+        width: 100%;
+    }
+    
+    .action-buttons {
+        justify-content: flex-start;
+        width: 100%;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

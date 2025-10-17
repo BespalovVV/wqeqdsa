@@ -1,0 +1,921 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    <title>Команды проекта {{ project.project_name }}</title>
+{% endblock %}
+
+{% block content %}
+<div class="teams-container">
+    <!-- Заголовок и навигация -->
+    <div class="teams-header">
+        <div class="header-content">
+            <div class="header-text">
+                <h1 class="teams-title">Команды проекта</h1>
+                <p class="project-name">{{ project.project_name }}</p>
+            </div>
+            <a href="{% url 'core:project_detail' project.id %}" class="button button--outline">
+                <svg class="button-icon" viewBox="0 0 24 24">
+                    <path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/>
+                </svg>
+                Вернуться к проекту
+            </a>
+        </div>
+    </div>
+
+    <!-- Информация о настройках команд -->
+    <div class="settings-info">
+        <div class="settings-grid">
+            <div class="setting-item">
+                <strong>Режим создания команд:</strong>
+                {% if team_creation_mode == 'author_only' %}
+                    <span class="badge badge-primary">Только авторы</span>
+                {% else %}
+                    <span class="badge badge-success">Участники</span>
+                {% endif %}
+            </div>
+            <div class="setting-item">
+                <strong>Максимум участников в команде:</strong>
+                <span class="badge badge-secondary">{{ max_team_size }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика и действия -->
+    <div class="actions-section">
+        <div class="stats-card">
+            <div class="stats-content">
+                <h3 class="stats-number">{{ project_teams.count }}</h3>
+                <p class="stats-label">Команд{{ project_teams.count|pluralize:"а,ы," }}</p>
+            </div>
+        </div>
+
+        <div class="actions-container">
+            {% if not user_team %}
+                {% if team_creation_mode == 'author_only' and is_author and can_create_team %}
+                    <a href="{% url 'core:project_teams_create' project.id %}" class="button button--primary">
+                        <svg class="button-icon" viewBox="0 0 24 24">
+                            <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+                        </svg>
+                        Создать команду
+                    </a>
+                {% elif team_creation_mode == 'participants' and is_participant and can_create_team %}
+                    <a href="{% url 'core:project_teams_create' project.id %}" class="button button--primary">
+                        <svg class="button-icon" viewBox="0 0 24 24">
+                            <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+                        </svg>
+                        Создать команду
+                    </a>
+                {% elif is_author and can_create_team %}
+                    <a href="{% url 'core:project_teams_create' project.id %}" class="button button--primary">
+                        <svg class="button-icon" viewBox="0 0 24 24">
+                            <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+                        </svg>
+                        Создать команду
+                    </a>
+                {% elif not can_create_team and not is_author %}
+                    <div class="alert alert--warning">
+                        <svg class="alert-icon" viewBox="0 0 24 24">
+                            <path d="M13,14H11V10H13M13,18H11V16H13M1,21H23L12,2L1,21Z"/>
+                        </svg>
+                        <span>Вы уже капитан команды в этом проекте</span>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="alert alert--info">
+                    <svg class="alert-icon" viewBox="0 0 24 24">
+                        <path d="M16,13C15.71,13 15.38,13 15.03,13.05C16.19,13.89 17,15 17,16.5V19H23V16.5C23,14.17 18.33,13 16,13M8,13C5.67,13 1,14.17 1,16.5V19H15V16.5C15,14.17 10.33,13 8,13M8,11A3,3 0 0,0 11,8A3,3 0 0,0 8,5A3,3 0 0,0 5,8A3,3 0 0,0 8,11M16,11A3,3 0 0,0 19,8A3,3 0 0,0 16,5A3,3 0 0,0 13,8A3,3 0 0,0 16,11Z"/>
+                    </svg>
+                    <span>Вы состоите в команде "{{ user_team.team_name }}"</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Ваша команда (если есть) -->
+    {% if user_team %}
+    <div class="user-team-section">
+        <div class="user-team-card">
+            <div class="team-card-header team-card-header--success">
+                <h3 class="team-card-title">
+                    <svg class="team-icon" viewBox="0 0 24 24">
+                        <path d="M16,13C15.71,13 15.38,13 15.03,13.05C16.19,13.89 17,15 17,16.5V19H23V16.5C23,14.17 18.33,13 16,13M8,13C5.67,13 1,14.17 1,16.5V19H15V16.5C15,14.17 10.33,13 8,13M8,11A3,3 0 0,0 11,8A3,3 0 0,0 8,5A3,3 0 0,0 5,8A3,3 0 0,0 8,11M16,11A3,3 0 0,0 19,8A3,3 0 0,0 16,5A3,3 0 0,0 13,8A3,3 0 0,0 16,11Z"/>
+                    </svg>
+                    Ваша команда
+                </h3>
+            </div>
+            <div class="team-card-body">
+                <div class="team-content">
+                    <div class="team-info">
+                        <h4 class="team-name">{{ user_team.team_name }}</h4>
+                        <p class="team-description">{{ user_team.team_info|default:"Описание не указано" }}</p>
+                        {% if user_team.team_lfg_message %}
+                        <div class="team-lfg-message">
+                            <strong>Сообщение для поиска участников:</strong> {{ user_team.team_lfg_message }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="team-actions">
+                        <a href="{% url 'core:team_detailed' project.id user_team.id %}" class="button button--outline button--sm">
+                            <svg class="button-icon" viewBox="0 0 24 24">
+                                <path d="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z"/>
+                            </svg>
+                            Подробнее
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Список всех команд -->
+    <div class="teams-section">
+        <h2 class="section-title">Все команды проекта</h2>
+
+        {% if project_teams %}
+            <div class="teams-grid">
+                {% for team in project_teams %}
+                <div class="team-card {% if team == user_team %}team-card--user{% endif %}">
+                    <div class="team-card-header">
+                        <div class="team-header-content">
+                            <h3 class="team-card-title">
+                                <a href="{% url 'core:team_detailed' project.id team.id %}" class="team-link">
+                                    {{ team.team_name }}
+                                </a>
+                            </h3>
+                            {% if team == user_team %}
+                            <span class="badge badge-success">Ваша команда</span>
+                            {% elif team.members_count >= max_team_size %}
+                            <span class="badge badge-danger">Полная</span>
+                            {% elif team.is_looking_for_group %}
+                            <span class="badge badge-warning">Ищет участников</span>
+                            {% else %}
+                            <span class="badge badge-secondary">Закрытая</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="team-card-body">
+                        <!-- Капитан команды -->
+                        <div class="team-captain">
+                            <div class="captain-label">Капитан:</div>
+                            <div class="captain-info">
+                                <svg class="captain-icon" viewBox="0 0 24 24">
+                                    <path d="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,5A3,3 0 0,1 15,8A3,3 0 0,1 12,11A3,3 0 0,1 9,8A3,3 0 0,1 12,5M17.13,17C15.92,18.85 14.11,20.24 12,20.92C9.89,20.24 8.08,18.85 6.87,17C6.53,16.5 6.24,16 6,15.47C6,13.82 8.71,12.47 12,12.47C15.29,12.47 18,13.79 18,15.47C17.76,16 17.47,16.5 17.13,17Z"/>
+                                </svg>
+                                <span class="captain-name">{{ team.team_captain.get_full_name|default:team.team_captain.username }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Описание команды -->
+                        {% if team.team_info %}
+                        <p class="team-description">{{ team.team_info|truncatechars:100 }}</p>
+                        {% endif %}
+
+                        <!-- Сообщение для поиска -->
+                        {% if team.team_lfg_message and team.is_looking_for_group %}
+                        <div class="team-lfg-alert">
+                            <strong>Ищем:</strong> {{ team.team_lfg_message|truncatechars:80 }}
+                        </div>
+                        {% endif %}
+
+                        <!-- Состав команды -->
+                        <div class="team-members">
+                            <div class="members-label">Состав ({{ team.members_count }}/{{ max_team_size }}):</div>
+                            <div class="members-list">
+                                {% for member in team.team_members.all|slice:":3" %}
+                                <span class="member-tag">
+                                    {{ member.get_full_name|default:member.username }}
+                                </span>
+                                {% endfor %}
+                                {% if team.members_count > 3 %}
+                                <span class="member-tag member-tag--more">+{{ team.members_count|add:"-3" }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Прогресс заполнения команды -->
+                        <div class="team-progress">
+                            {% widthratio team.members_count max_team_size 100 as progress_width %}
+                            <div class="progress-bar">
+                                <div class="progress-fill 
+                                    {% if team.members_count >= max_team_size %}progress-danger
+                                    {% elif progress_width >= 80 %}progress-warning
+                                    {% else %}progress-success{% endif %}"
+                                     style="width: {{ progress_width }}%">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="team-card-footer">
+                        <div class="team-actions">
+                            <a href="{% url 'core:team_detailed' project.id team.id %}" class="button button--outline button--sm">
+                                <svg class="button-icon" viewBox="0 0 24 24">
+                                    <path d="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z"/>
+                                </svg>
+                                Подробнее
+                            </a>
+
+                            {% if team != user_team and team.is_looking_for_group and team.members_count < max_team_size %}
+                                {% if can_join_teams %}
+                                    <form method="post" action="{% url 'core:join_team' %}" class="join-form">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="team_pk" value="{{ team.id }}">
+                                        <button type="submit" class="button button--success button--sm" title="Подать заявку">
+                                            <svg class="button-icon" viewBox="0 0 24 24">
+                                                <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <button class="button button--secondary button--sm" disabled title="Вы уже состоите в команде">
+                                        <svg class="button-icon" viewBox="0 0 24 24">
+                                            <path d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"/>
+                                        </svg>
+                                    </button>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-teams">
+                <svg class="empty-icon" viewBox="0 0 24 24">
+                    <path d="M16,13C15.71,13 15.38,13 15.03,13.05C16.19,13.89 17,15 17,16.5V19H23V16.5C23,14.17 18.33,13 16,13M8,13C5.67,13 1,14.17 1,16.5V19H15V16.5C15,14.17 10.33,13 8,13M8,11A3,3 0 0,0 11,8A3,3 0 0,0 8,5A3,3 0 0,0 5,8A3,3 0 0,0 8,11M16,11A3,3 0 0,0 19,8A3,3 0 0,0 16,5A3,3 0 0,0 13,8A3,3 0 0,0 16,11Z"/>
+                </svg>
+                <h3 class="empty-title">Команд пока нет</h3>
+                <p class="empty-text">
+                    {% if team_creation_mode == 'author_only' %}
+                        Команды создаются авторами проекта.
+                    {% else %}
+                        Участники могут создавать команды самостоятельно.
+                    {% endif %}
+                </p>
+
+                {% if not user_team %}
+                    {% if team_creation_mode == 'author_only' and is_author and can_create_team %}
+                        <a href="{% url 'core:project_teams_create' project.id %}" class="button button--primary">
+                            <svg class="button-icon" viewBox="0 0 24 24">
+                                <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+                            </svg>
+                            Создать первую команду
+                        </a>
+                    {% elif team_creation_mode == 'participants' and is_participant and can_create_team %}
+                        <a href="{% url 'core:project_teams_create' project.id %}" class="button button--primary">
+                            <svg class="button-icon" viewBox="0 0 24 24">
+                                <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+                            </svg>
+                            Создать первую команду
+                        </a>
+                    {% elif is_author and can_create_team %}
+                        <a href="{% url 'core:project_teams_create' project.id %}" class="button button--primary">
+                            <svg class="button-icon" viewBox="0 0 24 24">
+                                <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+                            </svg>
+                            Создать первую команду
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.teams-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+/* Header */
+.teams-header {
+    margin-bottom: 2rem;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+}
+
+.header-text {
+    flex: 1;
+}
+
+.teams-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #333;
+    margin: 0 0 0.5rem 0;
+}
+
+.project-name {
+    color: #666;
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+/* Settings Info */
+.settings-info {
+    background: rgba(23, 162, 184, 0.1);
+    border: 1px solid #17a2b8;
+    border-left: 4px solid #17a2b8;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.setting-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #0c5460;
+    font-size: 0.95rem;
+}
+
+/* Actions Section */
+.actions-section {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.stats-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.stats-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stats-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #6266B5;
+    margin: 0 0 0.5rem 0;
+    line-height: 1;
+}
+
+.stats-label {
+    color: #666;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.actions-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    justify-content: center;
+}
+
+/* Alerts */
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.alert--warning {
+    background: rgba(255, 193, 7, 0.1);
+    border: 1px solid #ffc107;
+    color: #856404;
+}
+
+.alert--info {
+    background: rgba(23, 162, 184, 0.1);
+    border: 1px solid #17a2b8;
+    color: #0c5460;
+}
+
+.alert-icon {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+    flex-shrink: 0;
+}
+
+/* User Team Section */
+.user-team-section {
+    margin-bottom: 2rem;
+}
+
+.user-team-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    border: 2px solid #28a745;
+}
+
+.team-card-header {
+    padding: 1.25rem 1.5rem;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.team-card-header--success {
+    background: #28a745;
+    color: white;
+}
+
+.team-card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.team-icon {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+.team-card-body {
+    padding: 1.5rem;
+}
+
+.team-content {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2rem;
+    align-items: start;
+}
+
+.team-info {
+    flex: 1;
+}
+
+.team-name {
+    margin: 0 0 1rem 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.team-description {
+    color: #666;
+    line-height: 1.5;
+    margin: 0 0 1rem 0;
+}
+
+.team-lfg-message {
+    background: rgba(255, 193, 7, 0.1);
+    border-left: 3px solid #ffc107;
+    padding: 0.75rem 1rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: #856404;
+}
+
+.team-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Teams Grid */
+.teams-section {
+    margin-top: 2rem;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #333;
+    margin: 0 0 1.5rem 0;
+}
+
+.teams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+/* Team Card */
+.team-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.team-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.team-card--user {
+    border: 2px solid #28a745;
+}
+
+.team-header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.team-link {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.team-link:hover {
+    color: #6266B5;
+}
+
+.team-card-body {
+    padding: 1.5rem;
+}
+
+/* Team Captain */
+.team-captain {
+    margin-bottom: 1rem;
+}
+
+.captain-label {
+    font-size: 0.875rem;
+    color: #666;
+    margin-bottom: 0.5rem;
+}
+
+.captain-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.captain-icon {
+    width: 16px;
+    height: 16px;
+    fill: #ffc107;
+}
+
+.captain-name {
+    font-weight: 600;
+    color: #333;
+}
+
+/* Team Members */
+.team-members {
+    margin: 1rem 0;
+}
+
+.members-label {
+    font-size: 0.875rem;
+    color: #666;
+    margin-bottom: 0.5rem;
+}
+
+.members-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.member-tag {
+    background: #f8f9fa;
+    color: #333;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.member-tag--more {
+    background: #6c757d;
+    color: white;
+}
+
+/* Team Progress */
+.team-progress {
+    margin: 1rem 0;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #e9ecef;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+.progress-success { background: #28a745; }
+.progress-warning { background: #ffc107; }
+.progress-danger { background: #dc3545; }
+
+/* Team LFG Alert */
+.team-lfg-alert {
+    background: rgba(255, 193, 7, 0.1);
+    border: 1px solid #ffc107;
+    border-radius: 6px;
+    padding: 0.75rem;
+    margin: 1rem 0;
+    font-size: 0.875rem;
+    color: #856404;
+}
+
+/* Team Card Footer */
+.team-card-footer {
+    padding: 1rem 1.5rem;
+    background: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+}
+
+.team-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.join-form {
+    margin: 0;
+}
+
+/* Badges */
+.badge {
+    padding: 0.375rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.badge-primary { background: #6266B5; color: white; }
+.badge-success { background: #28a745; color: white; }
+.badge-warning { background: #ffc107; color: #000; }
+.badge-danger { background: #dc3545; color: white; }
+.badge-secondary { background: #6c757d; color: white; }
+
+/* Buttons */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.button--sm {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8rem;
+}
+
+.button--primary {
+    background: #6266B5;
+    color: white;
+    border-color: #6266B5;
+}
+
+.button--primary:hover {
+    background: #52559e;
+    color: white;
+}
+
+.button--outline {
+    background: transparent;
+    border-color: #6266B5;
+    color: #6266B5;
+}
+
+.button--outline:hover {
+    background: #6266B5;
+    color: white;
+}
+
+.button--success {
+    background: #28a745;
+    color: white;
+    border-color: #28a745;
+}
+
+.button--success:hover {
+    background: #218838;
+    color: white;
+}
+
+.button--secondary {
+    background: #6c757d;
+    color: white;
+    border-color: #6c757d;
+}
+
+.button--secondary:hover {
+    background: #5a6268;
+    color: white;
+}
+
+.button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.button-icon {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+/* Empty State */
+.empty-teams {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: #666;
+}
+
+.empty-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1.5rem;
+    fill: #6c757d;
+    opacity: 0.6;
+}
+
+.empty-title {
+    margin: 0 0 1rem 0;
+    color: #666;
+    font-size: 1.25rem;
+}
+
+.empty-text {
+    margin: 0 0 2rem 0;
+    line-height: 1.5;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .teams-container {
+        padding: 1rem;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .settings-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+    
+    .actions-section {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .teams-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .team-content {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .team-actions {
+        justify-content: flex-start;
+    }
+    
+    .team-header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .teams-title {
+        font-size: 1.5rem;
+    }
+    
+    .team-card-body {
+        padding: 1rem;
+    }
+    
+    .button {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .team-actions {
+        flex-direction: column;
+    }
+}
+
+/* Animation */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.team-card {
+    animation: fadeInUp 0.5s ease-out;
+    animation-fill-mode: both;
+}
+
+.team-card:nth-child(1) { animation-delay: 0.1s; }
+.team-card:nth-child(2) { animation-delay: 0.2s; }
+.team-card:nth-child(3) { animation-delay: 0.3s; }
+
+/* Focus states for accessibility */
+.button:focus-visible,
+.team-link:focus-visible {
+    outline: 3px solid #6266B5;
+    outline-offset: 2px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Страница команд проекта загружена');
+    
+    // Добавляем подтверждение для кнопок вступления в команду
+    const joinForms = document.querySelectorAll('.join-form');
+    joinForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            if (!confirm('Вы уверены, что хотите подать заявку на вступление в эту команду?')) {
+                e.preventDefault();
+            }
+        });
+    });
+    
+    // Анимация прогресс-баров при появлении в viewport
+    const progressBars = document.querySelectorAll('.progress-fill');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const progressBar = entry.target;
+                const width = progressBar.style.width;
+                progressBar.style.width = '0%';
+                setTimeout(() => {
+                    progressBar.style.width = width;
+                }, 100);
+            }
+        });
+    });
+    
+    progressBars.forEach(bar => observer.observe(bar));
+    
+    // Подсветка карточек при наведении
+    const teamCards = document.querySelectorAll('.team-card');
+    teamCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = '0 8px 25px rgba(0, 0, 0, 0.15)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+        });
+    });
+});
+</script>
+{% endblock %}

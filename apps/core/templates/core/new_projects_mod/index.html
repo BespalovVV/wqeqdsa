@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}
+    <title>Модерация проектов</title>
+{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'new_projects_mod/styles.css' %}">
+<div class="moderator-projects-container">
+    <!-- Заголовок и статистика -->
+    <div class="moderator-header">
+        <div>
+            <h1 class="moderator-title">Модерация проектов</h1>
+            <p class="moderator-stats">Проектов на рассмотрении: <span class="moderator-count-badge">{{ total_pending }}</span></p>
+        </div>
+        <a class="create-project-btn" href="{% url 'core:project_create' %}">
+            <i class="bi bi-plus-circle"></i>Создать проект
+        </a>
+    </div>
+
+    <!-- Поиск и фильтры -->
+    <div class="filters-card">
+        <form method="get" class="filters-form">
+            <div class="search-input-group">
+                <span class="search-icon"><i class="bi bi-search"></i></span>
+                <input type="text" class="search-field" name="search"
+                       value="{{ search_query|default:'' }}"
+                       placeholder="Поиск по названию или описанию...">
+            </div>
+            <select class="filter-select" name="direction">
+                <option value="">Все направления</option>
+                {% for direction in directions %}
+                    <option value="{{ direction }}"
+                            {% if direction_filter == direction %}selected{% endif %}>
+                        {{ direction }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="filter-btn">
+                <i class="bi bi-funnel"></i>Фильтр
+            </button>
+        </form>
+    </div>
+
+    <!-- Список проектов -->
+    {% if object_list %}
+        <div class="projects-grid">
+            {% for project in object_list %}
+                <div class="project-card">
+                    <div class="project-card-header">
+                        <div class="project-title-row">
+                            <h5 class="project-title">
+                                <a href="{% url 'core:project_detail' project.id %}"
+                                   class="project-title-link">
+                                    {{ project.project_name }}
+                                </a>
+                            </h5>
+                            <span class="project-status">
+                                <i class="bi bi-clock"></i>{{ project.get_project_status_display }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="project-content">
+                        <div class="project-info-grid">
+                            <div>
+                                <!-- Основная информация -->
+                                <div class="project-tags">
+                                    <span class="event-tag">{{ project.event_type }}</span>
+                                    <span class="direction-tag">{{ project.direction_type }}</span>
+                                </div>
+
+                                <p class="project-description">{{ project.project_info|truncatechars:200 }}</p>
+
+                                <!-- Навыки -->
+                                {% if project.project_skills.all %}
+                                    <div class="skills-section">
+                                        <span class="skills-label">Требуемые навыки:</span>
+                                        <div>
+                                            {% for skill in project.project_skills.all %}
+                                                <span class="skill-tag">{{ skill.skill_name }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                <!-- Авторы -->
+                                <div class="authors-section">
+                                    <span class="authors-label">Организаторы:</span>
+                                    <div>
+                                        {% for author in project.project_authors.all %}
+                                            <a href="{% url 'MyProfile:view_user_profile' author.id %}"
+                                               class="author-link">
+                                                <i class="bi bi-person"></i>{{ author.get_name }}
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <!-- Даты -->
+                                <div class="project-dates">
+                                    <div class="date-item">
+                                        <i class="bi bi-calendar-event"></i>
+                                        <strong>Период:</strong> {{ project.project_start|date:"d.m.Y" }} - {{ project.project_end|date:"d.m.Y" }}
+                                    </div>
+                                    <div class="date-item">
+                                        <i class="bi bi-clock"></i>
+                                        <strong>Подано:</strong> {{ project.pub_date|date:"d.m.Y H:i" }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Действия модератора -->
+                            <div class="moderator-actions">
+                                <a href="{% url 'core:project_detail' project.id %}"
+                                   class="details-btn">
+                                    <i class="bi bi-eye"></i>Подробнее
+                                </a>
+
+                                <button type="button" class="accept-btn"
+                                        onclick="confirmAccept('{{ project.project_name }}', {{ project.id }})">
+                                    <i class="bi bi-check-circle"></i>Принять проект
+                                </button>
+
+                                <button type="button" class="deny-btn"
+                                        onclick="confirmDeny('{{ project.project_name }}', {{ project.id }})">
+                                    <i class="bi bi-x-circle"></i>Отклонить проект
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Пагинация -->
+        {% if object_list.has_other_pages %}
+            <nav aria-label="Навигация по проектам">
+                <ul class="pagination">
+                    {% if object_list.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if direction_filter %}&direction={{ direction_filter }}{% endif %}">Первая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ object_list.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if direction_filter %}&direction={{ direction_filter }}{% endif %}">Предыдущая</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item">
+                        <span class="page-link page-active">
+                            Страница {{ object_list.number }} из {{ object_list.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if object_list.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ object_list.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if direction_filter %}&direction={{ direction_filter }}{% endif %}">Следующая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ object_list.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if direction_filter %}&direction={{ direction_filter }}{% endif %}">Последняя</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-check-circle empty-icon"></i>
+            <h4 class="empty-title">Нет проектов на модерации</h4>
+            <p class="empty-text">Все проекты рассмотрены!</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Модальные окна подтверждения -->
+<div class="modal-overlay" id="acceptModal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">Принять проект</h5>
+            <button type="button" class="modal-close" onclick="closeModal('acceptModal')">×</button>
+        </div>
+        <div class="modal-body">
+            <p class="modal-text">Вы уверены, что хотите принять проект <strong id="accept-project-name"></strong>?</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="cancel-btn" onclick="closeModal('acceptModal')">Отмена</button>
+            <form id="accept-form" method="post" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="submit-btn">Принять</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="denyModal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">Отклонить проект</h5>
+            <button type="button" class="modal-close" onclick="closeModal('denyModal')">×</button>
+        </div>
+        <div class="modal-body">
+            <p class="modal-text">Вы уверены, что хотите отклонить проект <strong id="deny-project-name"></strong>?</p>
+            <div class="form-group">
+                <label for="deny-reason" class="form-label">Причина отклонения (необязательно):</label>
+                <textarea class="form-textarea" id="deny-reason" name="deny_reason"
+                          placeholder="Укажите причину отклонения для автора проекта..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="cancel-btn" onclick="closeModal('denyModal')">Отмена</button>
+            <form id="deny-form" method="post" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="deny_reason" id="deny-reason-input">
+                <button type="submit" class="danger-btn">Отклонить</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmAccept(projectName, projectId) {
+    const form = document.getElementById('accept-form');
+    const nameElement = document.getElementById('accept-project-name');
+
+    form.action = `{% url 'core:accept_project_mod' 0 %}`.replace('0', projectId);
+    nameElement.textContent = projectName;
+
+    document.getElementById('acceptModal').style.display = 'flex';
+}
+
+function confirmDeny(projectName, projectId) {
+    const form = document.getElementById('deny-form');
+    const nameElement = document.getElementById('deny-project-name');
+
+    form.action = `{% url 'core:deny_project_mod' 0 %}`.replace('0', projectId);
+    nameElement.textContent = projectName;
+
+    // Обработка причины отклонения
+    form.addEventListener('submit', function() {
+        const reason = document.getElementById('deny-reason').value;
+        document.getElementById('deny-reason-input').value = reason;
+    });
+
+    document.getElementById('denyModal').style.display = 'flex';
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+// Закрытие модального окна при клике вне его
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('modal-overlay')) {
+        e.target.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

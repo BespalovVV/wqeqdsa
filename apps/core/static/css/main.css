@@ -1,0 +1,37 @@
+/* Базовые стили */
+@import url("base/_variables.css");
+@import url("base/_base.css");
+@import url("base/_typography.css");
+
+/* Компоненты */
+@import url("components/_buttons.css");
+@import url("components/_responsive.css");
+@import url("components/_cards.css");
+@import url("components/_forms.css");
+@import url("components/_icons.css");
+@import url("components/_pagination.css");
+@import url("components/_alerts.css");
+@import url("components/_stats.css");
+@import url("components/_filters.css");
+@import url("components/_grid.css");
+@import url("components/_headers.css");
+@import url("components/_scroll.css");
+@import url("components/_status.css");
+@import url("components/_skills.css");
+@import url("components/_tags.css");
+@import url("components/_application-card.css");
+@import url("components/_member_card.css");
+@import url("components/_status_badge.css");
+
+/* Макет */
+@import url("layout/_header.css");
+@import url("layout/_footer.css");
+
+/* Страницы */
+@import url("pages/_members.css");
+@import url("pages/_applications.css");
+@import url("pages/_project-list.css");
+@import url("pages/_my_projects.css");
+@import url("pages/_project_detail.css");
+@import url("pages/_project_authors.css");
+@import url("pages/_change_project_status.css");

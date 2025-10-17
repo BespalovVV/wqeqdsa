@@ -1,0 +1,13 @@
+.footer-conteiner{
+    width: 100%;
+    display:flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+.footer-img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--border-radius-lg);
+    margin-bottom: 1rem;
+}

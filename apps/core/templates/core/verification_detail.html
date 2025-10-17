@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Детали верификации - {{ verification_request.project.project_name }}</title>
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <!-- Навигация -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="text-primary">Детали верификации</h1>
+            <h3 class="text-muted">{{ verification_request.project.project_name }}</h3>
+        </div>
+        <a href="{% url 'core:moderator_verification_panel' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Назад к списку
+        </a>
+    </div>
+
+    <!-- Информация о заявке -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Информация о заявке</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <strong>Проект:</strong> {{ verification_request.project.project_name }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Автор заявки:</strong> 
+                                <a href="{% url 'MyProfile:view_user_profile' verification_request.requested_by.id %}" 
+                                   class="text-decoration-none">
+                                    {{ verification_request.requested_by.get_name }}
+                                </a>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Дата подачи:</strong> {{ verification_request.created_at|date:"d.m.Y H:i" }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <strong>Статус:</strong>
+                                <span class="badge {% if verification_request.status == 'pending' %}bg-warning text-dark{% elif verification_request.status == 'approved' %}bg-success{% elif verification_request.status == 'rejected' %}bg-danger{% endif %} fs-6">
+                                    {{ verification_request.get_status_display }}
+                                </span>
+                            </div>
+                            {% if verification_request.moderator %}
+                            <div class="mb-3">
+                                <strong>Модератор:</strong> {{ verification_request.moderator.get_name }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Дата рассмотрения:</strong> {{ verification_request.reviewed_at|date:"d.m.Y H:i" }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if verification_request.moderator_comment %}
+                    <div class="mt-3">
+                        <strong>Комментарий модератора:</strong>
+                        <div class="alert alert-info mt-2">{{ verification_request.moderator_comment }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Статистика результатов -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Статистика результатов</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="text-primary fw-bold fs-4">{{ results_stats.total }}</div>
+                            <small class="text-muted">Всего</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="text-success fw-bold fs-4">{{ results_stats.verified }}</div>
+                            <small class="text-muted">Верифицировано</small>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-warning fw-bold fs-4">{{ results_stats.submitted }}</div>
+                            <small class="text-muted">На рассмотрении</small>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-danger fw-bold fs-4">{{ results_stats.rejected }}</div>
+                            <small class="text-muted">Отклонено</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Результаты участников -->
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Результаты участников ({{ results_stats.total }})</h5>
+                {% if verification_request.status == 'pending' %}
+                <a href="{% url 'core:process_verification_request' verification_request.id %}" 
+                   class="btn btn-success">
+                    <i class="bi bi-check-all me-1"></i>Рассмотреть всю заявку
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body p-0">
+            {% if results %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Участник</th>
+                                <th>Команда</th>
+                                <th>Результат</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for result in results %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-person-circle text-primary me-2 fs-5"></i>
+                                        <div>
+                                            <div class="fw-bold">
+                                                <a href="{% url 'MyProfile:view_user_profile' result.user.id %}" 
+                                                   class="text-decoration-none">
+                                                    {{ result.user.get_name }}
+                                                </a>
+                                            </div>
+                                            <small class="text-muted">{{ result.user.username }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ result.users_team|default:"Без команды" }}</span>
+                                </td>
+                                <td>
+                                    <div class="mb-1">
+                                        {% if result.score_value %}
+                                            <span class="badge bg-primary">Балл: {{ result.score_value }}</span>
+                                        {% endif %}
+                                        {% if result.text_value %}
+                                            <span class="badge bg-info">{{ result.text_value }}</span>
+                                        {% endif %}
+                                    </div>
+                                    {% if result.comment_value %}
+                                        <small class="text-muted">{{ result.comment_value|truncatechars:50 }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge {{ result.get_status_badge_class }} fs-6">
+                                        {{ result.get_verification_status_display }}
+                                    </span>
+                                    {% if result.verified_by %}
+                                        <div class="small text-muted mt-1">
+                                            {{ result.verified_by.get_name }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if verification_request.status == 'pending' and result.verification_status == 'submitted' %}
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'core:verify_individual_result' verification_request.id result.id %}" 
+                                               class="btn btn-outline-success btn-sm">
+                                                <i class="bi bi-check me-1"></i>Верифицировать
+                                            </a>
+                                        </div>
+                                    {% elif result.work_card %}
+                                        <a href="{% url 'core:work_card_detail' result.work_card.id %}" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-eye me-1"></i>Работа
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-clipboard-x fs-1 text-muted mb-3 d-block"></i>
+                    <h5 class="text-muted">Нет результатов</h5>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

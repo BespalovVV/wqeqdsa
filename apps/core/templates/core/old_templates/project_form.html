@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="card shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h2 class="text-center mb-4">Создание проекта</h2>
+
+                    <form method="post" autocomplete="off">
+                        {% csrf_token %}
+
+                        <!-- Основная информация о проекте -->
+                        <div class="row">
+                            <div class="col-12">
+                                <h5 class="mb-3 text-primary">Основная информация</h5>
+                            </div>
+                        </div>
+
+                        {% for field in project_form %}
+                            {% if field.name not in "project_start,project_end,team_creation_mode,maximum_members_in_team" %}
+                            <div class="form-group mb-4">
+                                <label class="form-label fw-bold mb-2">
+                                    {{ field.label }}
+                                    {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {% render_field field class+="form-control" %}
+                                {% if field.help_text %}
+                                <small class="form-text text-muted">{{ field.help_text }}</small>
+                                {% endif %}
+                                {% for error in field.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+
+                        <!-- Временные рамки проекта -->
+                        <div class="row">
+                            <div class="col-12">
+                                <h5 class="mb-3 text-primary">Временные рамки</h5>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label fw-bold">
+                                        {{ project_form.project_start.label }}
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    {{ project_form.project_start }}
+                                    {% for error in project_form.project_start.errors %}
+                                    <div class="text-danger">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label fw-bold">
+                                        {{ project_form.project_end.label }}
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    {{ project_form.project_end }}
+                                    {% for error in project_form.project_end.errors %}
+                                    <div class="text-danger">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Настройки команд -->
+                        <div class="row">
+                            <div class="col-12">
+                                <h5 class="mb-3 text-primary">Настройки команд</h5>
+                                <p class="text-muted small mb-3">
+                                    Настройте, как будут формироваться команды в вашем проекте
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-8">
+                                <div class="form-group">
+                                    <label class="form-label fw-bold mb-3">
+                                        {{ project_form.team_creation_mode.label }}
+                                        <span class="text-danger">*</span>
+                                    </label>
+
+                                    <div class="mt-2">
+                                        {% for choice in project_form.team_creation_mode %}
+                                        <div class="form-check mb-3 p-3 border rounded">
+                                            {{ choice.tag }}
+                                            <label class="form-check-label ms-2" for="{{ choice.id_for_label }}">
+                                                <div class="fw-bold">{{ choice.choice_label }}</div>
+                                                <small class="text-muted d-block mt-1">
+                                                    {% if choice.data.value == 'author_only' %}
+                                                        Вы будете создавать команды и распределять участников по ним самостоятельно
+                                                    {% elif choice.data.value == 'participants' %}
+                                                        Участники смогут создавать команды и приглашать других участников
+                                                    {% endif %}
+                                                </small>
+                                            </label>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+
+                                    {% if project_form.team_creation_mode.help_text %}
+                                    <small class="form-text text-muted">{{ project_form.team_creation_mode.help_text }}</small>
+                                    {% endif %}
+                                    {% for error in project_form.team_creation_mode.errors %}
+                                    <div class="text-danger">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="form-label fw-bold">
+                                        {{ project_form.maximum_members_in_team.label }}
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    {% render_field project_form.maximum_members_in_team class+="form-control" %}
+                                    {% for error in project_form.maximum_members_in_team.errors %}
+                                    <div class="text-danger">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-info">
+                            <strong>Обратите внимание:</strong> После создания проект будет отправлен на модерацию.
+                            После одобрения администратором вы сможете управлять статусами проекта и командами согласно выбранным настройкам.
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill py-2">
+                                <i class="bi bi-send-check me-2"></i>Создать проект
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Стили для правильного отображения форм */
+.form-check {
+    margin-bottom: 1rem;
+}
+
+.form-check-input {
+    margin-top: 0.25rem;
+    margin-right: 0.5rem;
+}
+
+.form-check-label {
+    margin-bottom: 0;
+    cursor: pointer;
+    width: 100%;
+}
+
+.form-check-input[type="radio"] {
+    border-radius: 50%;
+}
+
+.form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+/* Стили для полей даты и времени */
+input[type="datetime-local"] {
+    padding: 0.375rem 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #495057;
+    background-color: #fff;
+    background-clip: padding-box;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    width: 100%;
+}
+
+input[type="datetime-local"]:focus {
+    color: #495057;
+    background-color: #fff;
+    border-color: #80bdff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.5);
+    cursor: pointer;
+    padding: 4px;
+}
+
+/* Стили для карточек с настройками */
+.border.rounded {
+    border-color: #dee2e6 !important;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.border.rounded:hover {
+    border-color: #0d6efd !important;
+}
+
+.form-check input[type="radio"]:checked + label,
+.form-check input[type="checkbox"]:checked + label {
+    color: #0d6efd;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .col-md-4 {
+        margin-bottom: 1rem;
+    }
+
+    .form-check.p-3 {
+        padding: 1rem !important;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const scoreCheckbox = document.getElementById('{{ evaluation_form.use_score_evaluation.id_for_label }}');
+    const textCheckbox = document.getElementById('{{ evaluation_form.use_text_evaluation.id_for_label }}');
+    const scoreSettings = document.getElementById('score-settings');
+    const textSettings = document.getElementById('text-settings');
+    const scoreTypeRadios = document.querySelectorAll('input[name="score_type"]');
+    const scoreRange = document.getElementById('score-range');
+    const scoreList = document.getElementById('score-list');
+
+    // Показать/скрыть настройки балльной оценки
+    if (scoreCheckbox) {
+        scoreCheckbox.addEventListener('change', function() {
+            scoreSettings.style.display = this.checked ? 'block' : 'none';
+        });
+    }
+
+    // Показать/скрыть настройки текстовой оценки
+    if (textCheckbox) {
+        textCheckbox.addEventListener('change', function() {
+            textSettings.style.display = this.checked ? 'block' : 'none';
+        });
+    }
+
+    // Переключение между диапазоном и списком баллов
+    scoreTypeRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.value === 'range') {
+                scoreRange.style.display = 'block';
+                scoreList.style.display = 'none';
+            } else if (this.value === 'list') {
+                scoreRange.style.display = 'none';
+                scoreList.style.display = 'block';
+            }
+        });
+    });
+
+    // Инициализация при загрузке страницы
+    if (scoreCheckbox && scoreCheckbox.checked) {
+        scoreSettings.style.display = 'block';
+    }
+    if (textCheckbox && textCheckbox.checked) {
+        textSettings.style.display = 'block';
+    }
+
+    const checkedScoreType = document.querySelector('input[name="score_type"]:checked');
+    if (checkedScoreType) {
+        if (checkedScoreType.value === 'range') {
+            scoreRange.style.display = 'block';
+        } else if (checkedScoreType.value === 'list') {
+            scoreList.style.display = 'block';
+        }
+    }
+});
+</script>
+{% endblock %}

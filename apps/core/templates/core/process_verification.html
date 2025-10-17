@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Рассмотрение заявки - {{ verification_request.project.project_name }}</title>
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-shield-check me-2"></i>Рассмотрение заявки на верификацию
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Информация о проекте -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ verification_request.project.project_name }}</h5>
+                            <p class="text-muted">{{ verification_request.project.project_info|truncatechars:200 }}</p>
+                            <div class="text-muted small">
+                                <strong>Автор заявки:</strong> {{ verification_request.requested_by.get_name }} |
+                                <strong>Подано:</strong> {{ verification_request.created_at|date:"d.m.Y H:i" }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <h6><i class="bi bi-exclamation-triangle me-2"></i>Внимание!</h6>
+                        <ul class="mb-0">
+                            <li><strong>При одобрении:</strong> все результаты будут верифицированы и станут видимыми участникам</li>
+                            <li><strong>Проект получит статус "Завершен"</strong> и больше не сможет быть изменен</li>
+                            <li><strong>При отклонении:</strong> все результаты будут отклонены</li>
+                        </ul>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label for="moderator_comment" class="form-label fw-bold">
+                                Комментарий модератора
+                            </label>
+                            <textarea class="form-control" name="moderator_comment" id="moderator_comment" rows="4"
+                                      placeholder="Укажите причины принятого решения..."></textarea>
+                            <div class="form-text">
+                                Этот комментарий будет виден автору проекта
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'core:verification_detail' verification_request.id %}" 
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Назад к деталям
+                            </a>
+                            <div>
+                                <button type="submit" name="action" value="reject" 
+                                        class="btn btn-danger me-2"
+                                        onclick="return confirm('Вы уверены, что хотите отклонить заявку?')">
+                                    <i class="bi bi-x-circle me-1"></i>Отклонить заявку
+                                </button>
+                                <button type="submit" name="action" value="approve" 
+                                        class="btn btn-success"
+                                        onclick="return confirm('Вы уверены, что хотите одобрить заявку? Проект будет завершен.')">
+                                    <i class="bi bi-check-circle me-1"></i>Одобрить заявку
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

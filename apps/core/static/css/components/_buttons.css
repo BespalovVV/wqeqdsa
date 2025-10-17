@@ -1,0 +1,116 @@
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--border-radius-sm);
+    font-weight: 500;
+    font-family: var(--font-inter);
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 1rem;
+    gap: var(--space-sm);
+}
+
+/* Размеры */
+.button--sm {
+    padding: var(--space-xs) var(--space-sm);
+    font-size: 0.875rem;
+}
+
+.button--lg {
+    padding: var(--space-md) var(--space-lg);
+    font-size: 1.25rem;
+}
+
+/* Варианты */
+.button--primary {
+    border-radius: 2.5rem;
+    background-color: var(--color-accent);
+    color: var(--color-white);
+}
+.button--primary:hover {
+    text-decoration: none;
+    color:#000000;
+}
+
+.button--secondary {
+    background-color: var(--color-violet);
+    color: var(--color-white);
+}
+.button--secondary:hover {
+    text-decoration: none;
+    background-color: transparent;
+    border-color: currentColor;
+}
+
+.button--outline {
+    background-color: transparent;
+    border-color: currentColor;
+}
+
+.button--footer {
+    color: var(--color-violet);
+    background-color: var(--color-white);
+    border-radius: var(--border-radius-lg);
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+}
+.button--footer:hover {
+    text-decoration: none;
+    color: var(--color-white);
+    background-color: var(--color-violet);
+}
+
+/* Комбинированные стили */
+.button--outline.button--primary {
+    color: var(--color-white);
+    background-color: var(--color-accent);
+}
+.button--outline.button--primary:hover {
+    color: var(--color-accent);
+    background-color: var(--color-white);
+    border-color: var(--color-accent);
+    text-decoration: none;
+}
+.action-buttons{
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.button--success {
+    background-color: #28a745;
+    color: white;
+}
+
+.button--success:hover {
+    background-color: #218838;
+    text-decoration: none;
+    color: white;
+}
+
+.button--danger {
+    background-color: #dc3545;
+    color: white;
+}
+
+.button--danger:hover {
+    background-color: #c82333;
+    text-decoration: none;
+    color: white;
+}
+
+.button--warning {
+    background-color: #ffc107;
+    color: #000000;
+}
+
+.button--warning:hover {
+    background-color: #e0a800;
+    text-decoration: none;
+    color: #000000;
+}

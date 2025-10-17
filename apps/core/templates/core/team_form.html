@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}
+    <title>Создание команды</title>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-people-fill display-4 text-primary mb-3"></i>
+                        <h2 class="mb-1">Создать команду</h2>
+                        <p class="text-muted">Соберите команду для участия в проекте "{{ project.project_name }}"</p>
+                    </div>
+
+                    <!-- Ограничения для участников -->
+                    {% if not is_author %}
+                    <div class="alert alert-info mb-4">
+                        <div class="d-flex">
+                            <i class="bi bi-info-circle me-2 mt-1"></i>
+                            <div>
+                                <strong>Ограничения для участников:</strong>
+                                <ul class="mb-0 mt-2">
+                                    <li>Вы можете быть капитаном только одной команды</li>
+                                    <li>Вы можете участвовать только в одной команде</li>
+                                    <li>После создания команды вы не сможете подавать заявки в другие команды</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <form method="post" autocomplete="off">
+                        {% csrf_token %}
+
+                        <!-- Название команды -->
+                        <div class="form-group mb-4">
+                            <label class="form-label fw-bold mb-2">
+                                {{ form.team_name.label }}
+                                {% if form.team_name.field.required %}<span class="text-danger">*</span>{% endif %}
+                            </label>
+                            {% render_field form.team_name class+="form-control" placeholder="Введите название команды" %}
+                            {% if form.team_name.help_text %}
+                            <small class="form-text text-muted">{{ form.team_name.help_text }}</small>
+                            {% endif %}
+                            {% for error in form.team_name.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Описание команды -->
+                        <div class="form-group mb-4">
+                            <label class="form-label fw-bold mb-2">
+                                {{ form.team_info.label }}
+                                {% if form.team_info.field.required %}<span class="text-danger">*</span>{% endif %}
+                            </label>
+                            {% render_field form.team_info class+="form-control" rows="6" placeholder="Расскажите о вашей команде: цели, подход к работе, опыт участников, сильные стороны, атмосфера в команде" %}
+                            <div class="form-text text-muted">
+                                <small>Опишите вашу команду подробно - это поможет другим участникам понять, подходит ли им ваш стиль работы</small>
+                            </div>
+                            {% for error in form.team_info.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Поиск участников -->
+                        <div class="form-group mb-4">
+                            <div class="form-check mb-3">
+                                {% render_field form.is_looking_for_group class+="form-check-input" %}
+                                <label class="form-check-label fw-bold" for="{{ form.is_looking_for_group.id_for_label }}">
+                                    {{ form.is_looking_for_group.label }}
+                                </label>
+                            </div>
+
+                            <div id="lfg-message-container" style="display: none;">
+                                <label class="form-label fw-bold mb-2">
+                                    {{ form.team_lfg_message.label }}
+                                </label>
+                                {% render_field form.team_lfg_message class+="form-control" rows="5" placeholder="Кого ищем: Frontend-разработчик (React), UX/UI дизайнер. Уровень: middle+. Требования: 15-20 часов в неделю, готовность к активному общению. Предлагаем: дружную команду, менторство, современный стек технологий." %}
+                                <div class="form-text text-muted">
+                                    <small>Укажите конкретные навыки, уровень опыта, требования к участию и что предлагаете взамен</small>
+                                </div>
+                                {% for error in form.team_lfg_message.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Информационный блок -->
+                        <div class="alert alert-info mb-4">
+                            <div class="d-flex">
+                                <i class="bi bi-info-circle me-2 mt-1"></i>
+                                <div>
+                                    <strong>После создания команды:</strong>
+                                    <ul class="mb-0 mt-2">
+                                        <li>Вы автоматически станете капитаном команды</li>
+                                        <li>Вы будете добавлены в состав команды</li>
+                                        <li>Команда будет привязана к проекту "{{ project.project_name }}"</li>
+                                        <li>Максимальный размер команды: {{ project.maximum_members_in_team }} участников</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Кнопки -->
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-primary btn-lg flex-fill rounded-pill">
+                                <i class="bi bi-plus-circle me-2"></i>Создать команду
+                            </button>
+                            <a href="{% url 'core:project_teams' project_pk %}" class="btn btn-outline-secondary btn-lg rounded-pill">
+                                <i class="bi bi-arrow-left me-2"></i>Отмена
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, #0d6efd, #6610f2);
+    border: none;
+    transition: transform 0.2s ease-in-out;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.4);
+}
+
+.alert-info {
+    border-left: 4px solid #0dcaf0;
+    background-color: #f8f9fa;
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const lookingForGroupCheckbox = document.getElementById('{{ form.is_looking_for_group.id_for_label }}');
+    const lfgMessageContainer = document.getElementById('lfg-message-container');
+
+    // Функция для показа/скрытия поля сообщения
+    function toggleLfgMessage() {
+        if (lookingForGroupCheckbox.checked) {
+            lfgMessageContainer.style.display = 'block';
+            lfgMessageContainer.style.animation = 'fadeIn 0.3s ease-in-out';
+        } else {
+            lfgMessageContainer.style.display = 'none';
+        }
+    }
+
+    // Инициализация при загрузке
+    toggleLfgMessage();
+
+    // Обработчик изменения чекбокса
+    lookingForGroupCheckbox.addEventListener('change', toggleLfgMessage);
+});
+
+// CSS анимация для плавного появления
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

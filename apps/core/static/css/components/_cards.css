@@ -1,0 +1,101 @@
+.project-card {
+    background: var(--color-light);
+    border-radius: var(--border-radius-md);
+    width: 100%;
+    min-width: 35vw;
+    max-width: 700px;
+    min-height: 500px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.3s ease;
+}
+
+.project-card:hover {
+    transform: translateY(-4px);
+}
+
+.project-card-body {
+    color: var(--color-primary-dark);
+    padding: var(--space-md);
+    height: calc(100% - 100px);
+}
+
+.project-name {
+    font-weight: 500;
+    font-size: 2rem;
+    font-family: var(--font-manrope);
+    margin-bottom: var(--space-sm);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.project-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--gray-text);
+    margin-bottom: var(--space-sm);
+    min-height: 4.5rem;
+}
+
+.project-card-dates {
+    margin-bottom: var(--space-sm);
+}
+.project-card-dates::before {
+    content: "📅"
+}
+
+.project-skills {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--color-accent);
+    margin-bottom: var(--space-sm);
+}
+.project-skills::before {
+    content: "Навыки: "
+}
+.project-card-status {
+    margin-bottom: var(--space-sm);
+}
+.project-card-status::before {
+    content: "Статус: "
+}
+
+.project-card-buttons {
+    position: absolute;
+    bottom: var(--space-md);
+    left: 0;
+    right: 0;
+    padding: 0 var(--space-md);
+    text-align: center;
+}
+
+@media (max-width: 1200px) {
+    .project-card {
+        min-height: 500px;
+        max-width: 500px;
+        min-width: 42vw;
+    }
+
+    .project-name {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .project-card {
+        min-height: 500px;
+        min-width: 90vw;
+        border-radius: 1.5rem;
+    }
+
+    .project-name {
+        font-size: 1.25rem;
+    }
+}

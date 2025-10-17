@@ -1,0 +1,479 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+<title>Удалить статью: {{ article.news_title }} - Новости</title>
+{% endblock %}
+
+{% block content %}
+<div class="delete-container">
+    <div class="delete-card">
+        <div class="delete-header">
+            <svg class="header-icon" viewBox="0 0 24 24">
+                <path d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M11,16.5L6.5,12L7.91,10.59L11,13.67L16.09,8.59L17.5,10L11,16.5Z"/>
+            </svg>
+            <h2 class="delete-title">Подтверждение удаления</h2>
+        </div>
+        <div class="delete-body">
+            <!-- Предупреждение -->
+            <div class="warning-alert">
+                <div class="warning-content">
+                    <svg class="warning-icon" viewBox="0 0 24 24">
+                        <path d="M13,14H11V10H13M13,18H11V16H13M1,21H23L12,2L1,21Z"/>
+                    </svg>
+                    <div class="warning-text">
+                        <h4 class="warning-title">Внимание! Необратимое действие</h4>
+                        <p class="warning-description">После удаления восстановить статью будет невозможно. Все связанные комментарии также будут удалены.</p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="delete-lead">
+                Вы действительно хотите удалить следующую статью?
+            </p>
+
+            <!-- Информация о статье -->
+            <div class="article-preview">
+                <div class="article-preview-body">
+                    <h3 class="article-preview-title">
+                        <svg class="article-icon" viewBox="0 0 24 24">
+                            <path d="M14,17H7V15H14M17,13H7V11H17M17,9H7V7H17M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z"/>
+                        </svg>
+                        {{ article.news_title }}
+                    </h3>
+
+                    <div class="article-info-grid">
+                        <div class="article-info-column">
+                            <div class="info-item">
+                                <svg class="info-icon" viewBox="0 0 24 24">
+                                    <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+                                </svg>
+                                <div class="info-content">
+                                    <strong>Автор:</strong> {{ article.author.get_full_name|default:article.author.username }}
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <svg class="info-icon" viewBox="0 0 24 24">
+                                    <path d="M19,4H17V3H15V4H9V3H7V4H5A2,2 0 0,0 3,6V20A2,2 0 0,0 5,22H19A2,2 0 0,0 21,20V6A2,2 0 0,0 19,4M19,20H5V9H19V20M16,11H8V13H16V11Z"/>
+                                </svg>
+                                <div class="info-content">
+                                    <strong>Дата публикации:</strong> {{ article.pub_date|date:"d F Y г." }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="article-info-column">
+                            <div class="info-item">
+                                <svg class="info-icon" viewBox="0 0 24 24">
+                                    <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M16.2,16.2L11,13V7H12.5V12.2L17,14.7L16.2,16.2Z"/>
+                                </svg>
+                                <div class="info-content">
+                                    <strong>Время чтения:</strong> ~{{ article.get_reading_time }} мин
+                                </div>
+                            </div>
+                            {% if article.comment_set.count %}
+                            <div class="info-item">
+                                <svg class="info-icon" viewBox="0 0 24 24">
+                                    <path d="M12,23A1,1 0 0,1 11,22V19H7A2,2 0 0,1 5,17V7A2,2 0 0,1 7,5H21A2,2 0 0,1 23,7V17A2,2 0 0,1 21,19H16.9L13.2,22.71C13,22.89 12.76,23 12.5,23H12Z"/>
+                                </svg>
+                                <div class="info-content">
+                                    <strong>Комментариев:</strong> {{ article.comment_set.count }}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if article.tags.all %}
+                    <div class="article-tags">
+                        <div class="tags-label">
+                            <svg class="tags-icon" viewBox="0 0 24 24">
+                                <path d="M5.5,7A1.5,1.5 0 0,1 4,5.5A1.5,1.5 0 0,1 5.5,4A1.5,1.5 0 0,1 7,5.5A1.5,1.5 0 0,1 5.5,7M21.41,11.58L12.41,2.58C12.05,2.22 11.55,2 11,2H4C2.89,2 2,2.89 2,4V11C2,11.55 2.22,12.05 2.59,12.41L11.58,21.41C11.95,21.78 12.45,22 13,22C13.55,22 14.05,21.78 14.41,21.41L21.41,14.41C21.78,14.05 22,13.55 22,13C22,12.45 21.78,11.95 21.41,11.58Z"/>
+                            </svg>
+                            <strong>Теги:</strong>
+                        </div>
+                        <div class="tags-container">
+                            {% for tag in article.tags.all %}
+                            <span class="tag">{{ tag.name }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Превью текста -->
+                    {% if article.get_first_paragraph %}
+                    <div class="article-preview-text">
+                        <div class="preview-label">
+                            <strong>Превью:</strong>
+                        </div>
+                        <p class="preview-content">
+                            {{ article.get_first_paragraph|truncatewords:20 }}
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Форма подтверждения -->
+            <form method="post" class="delete-form">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <div class="action-buttons-left">
+                        <a href="{% url 'NewsFeed:detail' article.pk %}" class="button button--outline">
+                            <svg class="button-icon" viewBox="0 0 24 24">
+                                <path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/>
+                            </svg>
+                            Отмена
+                        </a>
+                        <a href="{% url 'NewsFeed:edit_article' article.pk %}" class="button button--outline button--warning">
+                            <svg class="button-icon" viewBox="0 0 24 24">
+                                <path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"/>
+                            </svg>
+                            Редактировать вместо удаления
+                        </a>
+                    </div>
+                    <button type="submit" class="button button--danger button--lg">
+                        <svg class="button-icon" viewBox="0 0 24 24">
+                            <path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"/>
+                        </svg>
+                        Да, удалить статью навсегда
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.delete-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+.delete-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    border: 2px solid #dc3545;
+    overflow: hidden;
+}
+
+.delete-header {
+    background: #dc3545;
+    color: white;
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.header-icon {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+
+.delete-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.delete-body {
+    padding: 2rem;
+}
+
+/* Warning Alert */
+.warning-alert {
+    background: rgba(255, 193, 7, 0.1);
+    border: 1px solid #ffc107;
+    border-left: 4px solid #ffc107;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+}
+
+.warning-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem;
+}
+
+.warning-icon {
+    width: 24px;
+    height: 24px;
+    fill: #ffc107;
+    flex-shrink: 0;
+    margin-top: 0.25rem;
+}
+
+.warning-text {
+    flex: 1;
+}
+
+.warning-title {
+    color: #856404;
+    margin: 0 0 0.5rem 0;
+    font-size: 1.1rem;
+}
+
+.warning-description {
+    color: #856404;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.delete-lead {
+    font-size: 1.1rem;
+    color: #333;
+    margin-bottom: 2rem;
+    text-align: center;
+    font-weight: 500;
+}
+
+/* Article Preview */
+.article-preview {
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+    border: 1px solid #e9ecef;
+}
+
+.article-preview-body {
+    padding: 1.5rem;
+}
+
+.article-preview-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1.5rem 0;
+    color: #333;
+    font-size: 1.25rem;
+}
+
+.article-icon {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+.article-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.article-info-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #666;
+}
+
+.info-icon {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+    flex-shrink: 0;
+}
+
+.info-content {
+    font-size: 0.9rem;
+}
+
+/* Tags */
+.article-tags {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.tags-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.tags-icon {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+.tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.tag {
+    background: #6c757d;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+}
+
+/* Preview Text */
+.article-preview-text {
+    color: #666;
+}
+
+.preview-label {
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.preview-content {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    font-style: italic;
+}
+
+/* Form Actions */
+.delete-form {
+    margin-top: 2rem;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.action-buttons-left {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+/* Buttons */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.button--lg {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+}
+
+.button--outline {
+    background: transparent;
+    border-color: #666;
+    color: #666;
+}
+
+.button--outline:hover {
+    background: #666;
+    color: white;
+    text-decoration: none;
+}
+
+.button--warning {
+    border-color: #ffc107;
+    color: #856404;
+}
+
+.button--warning:hover {
+    background: #ffc107;
+    color: #000;
+    text-decoration: none;
+}
+
+.button--danger {
+    background: #dc3545;
+    color: white;
+    border-color: #dc3545;
+}
+
+.button--danger:hover {
+    background: #c82333;
+    color: white;
+    text-decoration: none;
+}
+
+.button-icon {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .delete-container {
+        padding: 1rem;
+    }
+    
+    .delete-body {
+        padding: 1.5rem;
+    }
+    
+    .delete-header {
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .article-info-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+    
+    .action-buttons-left {
+        justify-content: center;
+    }
+    
+    .warning-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .action-buttons-left {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .action-buttons-left .button {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .button--lg {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}

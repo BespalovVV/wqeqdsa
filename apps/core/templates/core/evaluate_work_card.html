@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Оценка работы - {{ work_card.user.get_name }}</title>
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-star me-2"></i>
+                        {% if is_new %}Оценка работы{% else %}Изменение оценки{% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Информация о работе -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Участник</h6>
+                                    <p class="mb-1">
+                                        <a href="{% url 'MyProfile:view_user_profile' work_card.user.id %}" 
+                                           class="text-decoration-none">
+                                            {{ work_card.user.get_name }}
+                                        </a>
+                                    </p>
+                                    <small class="text-muted">{{ work_card.team.team_name }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Проект</h6>
+                                    <p class="mb-0">{{ project.project_name }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Описание работы -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">Описание проделанной работы</h6>
+                        </div>
+                        <div class="card-body">
+                            <p>{{ work_card.short_description }}</p>
+                            
+                            <div class="d-flex gap-2 mt-3">
+                                {% if work_card.work_files %}
+                                    <a href="{{ work_card.work_files.url }}" target="_blank" 
+                                       class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-file-earmark me-1"></i>Скачать файлы
+                                    </a>
+                                {% endif %}
+                                {% if work_card.work_link %}
+                                    <a href="{{ work_card.work_link }}" target="_blank" 
+                                       class="btn btn-outline-info btn-sm">
+                                        <i class="bi bi-link-45deg me-1"></i>Перейти по ссылке
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Форма оценки -->
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if evaluation_settings.use_score_evaluation %}
+                        <div class="mb-4">
+                            <label for="{{ form.score_value.id_for_label }}" class="form-label fw-bold">
+                                {{ form.score_value.label }}
+                            </label>
+                            {{ form.score_value }}
+                            {% if form.score_value.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.score_value.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Доступные баллы: {{ evaluation_settings.get_score_list|join:", " }}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if evaluation_settings.use_text_evaluation %}
+                        <div class="mb-4">
+                            <label for="{{ form.text_value.id_for_label }}" class="form-label fw-bold">
+                                {{ form.text_value.label }}
+                            </label>
+                            {{ form.text_value }}
+                            {% if form.text_value.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.text_value.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Доступные варианты: {{ evaluation_settings.get_text_options_list|join:", " }}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if evaluation_settings.use_comment_evaluation %}
+                        <div class="mb-4">
+                            <label for="{{ form.comment_value.id_for_label }}" class="form-label fw-bold">
+                                {{ form.comment_value.label }}
+                            </label>
+                            {{ form.comment_value }}
+                            {% if form.comment_value.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.comment_value.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Напишите развернутый комментарий о работе участника</div>
+                        </div>
+                        {% endif %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'core:project_work_cards_list' project.id %}" 
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Назад к списку работ
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-1"></i>Сохранить оценку
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

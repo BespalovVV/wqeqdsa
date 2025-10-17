@@ -1,0 +1,653 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+<title>Новости</title>
+{% endblock %}
+
+{% block content %}
+<div class="news-container">
+    <div class="news-header"></div>
+
+    <!-- Блок для отображения сообщений -->
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="alert alert--{{ message.tags }}">
+                    <span class="alert-message">{{ message }}</span>
+                    <button type="button" class="alert-close" onclick="this.parentElement.style.display='none'">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+                        </svg>
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if tag %}
+    <div class="tag-filter">
+        <div class="filter-info">
+            <svg class="filter-icon" viewBox="0 0 24 24">
+                <path d="M14,12V19.88C14.04,20.18 13.94,20.5 13.71,20.71C13.32,21.1 12.69,21.1 12.3,20.71L10.29,18.7C10.06,18.47 9.96,18.16 10,17.87V12H9.97L4.21,4.62C3.87,4.19 3.95,3.56 4.38,3.22C4.57,3.08 4.78,3 5,3V3H19V3C19.22,3 19.43,3.08 19.62,3.22C20.05,3.56 20.13,4.19 19.79,4.62L14.03,12H14Z"/>
+            </svg>
+            Показаны статьи с тегом: <strong>#{{ tag }}</strong>
+        </div>
+        <a href="{% url 'NewsFeed:news' %}" class="button button--outline">
+            <svg class="button-icon" viewBox="0 0 24 24">
+                <path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+            </svg>
+            Сбросить фильтры
+        </a>
+    </div>
+    {% endif %}
+
+    {% if latest_article_list %}
+    <div class="news-grid">
+        {% for news_article in latest_article_list %}
+        <article class="news-card">
+            <div class="news-card-body">
+                <!-- Заголовок с датой -->
+                <div class="news-header-row">
+                    <h2 class="news-title">
+                        <a href="{% url 'NewsFeed:detail' news_article.id %}" class="news-title-link">
+                            {{ news_article.news_title }}
+                        </a>
+                    </h2>
+                    <div class="news-date">
+                        <svg class="date-icon" viewBox="0 0 24 24">
+                            <path d="M19,4H17V3H15V4H9V3H7V4H5A2,2 0 0,0 3,6V20A2,2 0 0,0 5,22H19A2,2 0 0,0 21,20V6A2,2 0 0,0 19,4M19,20H5V9H19V20M16,11H8V13H16V11Z"/>
+                        </svg>
+                        {{ news_article.pub_date|date:"d.m.Y" }}
+                    </div>
+                </div>
+
+                <!-- Автор и время чтения -->
+                <div class="news-meta">
+                    {% if news_article.author %}
+                    <div class="meta-item">
+                        <svg class="meta-icon" viewBox="0 0 24 24">
+                            <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+                        </svg>
+                        Автор: <strong>{{ news_article.author.get_full_name|default:news_article.author.username }}</strong>
+                    </div>
+                    {% endif %}
+
+                    <div class="meta-item">
+                        <svg class="meta-icon reading-icon" viewBox="0 0 24 24">
+                            <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M16.2,16.2L11,13V7H12.5V12.2L17,14.7L16.2,16.2Z"/>
+                        </svg>
+                        {{ news_article.get_reading_time }} мин чтения
+                    </div>
+                </div>
+
+                <!-- Контент с изображением -->
+                <div class="news-content">
+                    <div class="text-content {% if news_article.get_first_image %}has-image{% endif %}">
+                        <div class="article-preview">
+                            <p class="article-excerpt">
+                                {{ news_article.get_first_paragraph }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Изображение статьи -->
+                    {% if news_article.get_first_image %}
+                    <div class="image-content">
+                        <div class="article-image">
+                            <img src="{{ news_article.get_first_image }}"
+                                 alt="{{ news_article.news_title }}"
+                                 class="article-img">
+                            {% if news_article.get_image_count > 1 %}
+                            <div class="image-badge">
+                                <svg class="badge-icon" viewBox="0 0 24 24">
+                                    <path d="M4,4H7L9,2H15L17,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9Z"/>
+                                </svg>
+                                +{{ news_article.get_image_count|add:"-1" }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Теги -->
+                {% if news_article.tags.all %}
+                <div class="news-tags">
+                    <div class="tags-header">
+                        <svg class="tags-icon" viewBox="0 0 24 24">
+                            <path d="M5.5,7A1.5,1.5 0 0,1 4,5.5A1.5,1.5 0 0,1 5.5,4A1.5,1.5 0 0,1 7,5.5A1.5,1.5 0 0,1 5.5,7M21.41,11.58L12.41,2.58C12.05,2.22 11.55,2 11,2H4C2.89,2 2,2.89 2,4V11C2,11.55 2.22,12.05 2.59,12.41L11.58,21.41C11.95,21.78 12.45,22 13,22C13.55,22 14.05,21.78 14.41,21.41L21.41,14.41C21.78,14.05 22,13.55 22,13C22,12.45 21.78,11.95 21.41,11.58Z"/>
+                        </svg>
+                        Теги:
+                    </div>
+                    <div class="tags-container">
+                        {% for tag in news_article.tags.all %}
+                        {% if tag.name %}
+                        <a href="{% url 'NewsFeed:news_tag_filtered' tag.name %}" class="tag">
+                            #{{ tag.name }}
+                        </a>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Кнопка "Читать далее" -->
+                <div class="news-footer">
+                    <a href="{% url 'NewsFeed:detail' news_article.id %}" class="button button--outline button--primary">
+                        <svg class="button-icon" viewBox="0 0 24 24">
+                            <path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"/>
+                        </svg>
+                        Читать полностью
+                    </a>
+
+                    {% if news_article.was_published_recently %}
+                    <div class="new-badge">
+                        <svg class="badge-icon" viewBox="0 0 24 24">
+                            <path d="M11.71,19C9.93,19 8.5,17.59 8.5,15.86C8.5,14.24 9.53,13.1 11.3,12.74C13.07,12.38 14.9,11.53 15.92,10.16C16.31,11.45 16.5,12.81 16.5,14.2C16.5,16.84 14.59,19 11.71,19M13.5,0.67C13.5,0.67 14.24,3.32 14.24,5.47C14.24,7.53 12.89,9.2 10.83,9.2C8.76,9.2 7.2,7.53 7.2,5.47L7.23,5.1C5.21,7.5 4,10.61 4,14C4,18.42 7.58,22 12,22C16.42,22 20,18.42 20,14C20,8.6 17.41,3.8 13.5,0.67Z"/>
+                        </svg>
+                        Новое
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <!-- Пагинация -->
+    {% if page_numbers %}
+    <nav class="pagination-container">
+        <ul class="pagination">
+            {% for page_num in page_numbers %}
+            {% if page_num == '...' %}
+            <li class="pagination-item pagination-ellipsis">
+                <span>{{ page_num }}</span>
+            </li>
+            {% else %}
+            <li class="pagination-item {% if current_page == page_num %}pagination-active{% endif %}">
+                {% if tag %}
+                <a class="pagination-link" href="{% url 'NewsFeed:news_tag_filtered_page' tag page_num %}">
+                    {{ page_num }}
+                </a>
+                {% else %}
+                <a class="pagination-link" href="{% url 'NewsFeed:news_on_page' page_num %}">
+                    {{ page_num }}
+                </a>
+                {% endif %}
+            </li>
+            {% endif %}
+            {% endfor %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-content">
+            <svg class="empty-icon" viewBox="0 0 24 24">
+                <path d="M20,11H4V8H20M20,15H13V13H20M20,19H13V17H20M11,19H4V13H11M20.33,4.67L18.67,3L17,4.67L15.33,3L13.67,4.67L12,3L10.33,4.67L8.67,3L7,4.67L5.33,3L3.67,4.67L2,3V19A2,2 0 0,0 4,21H20A2,2 0 0,0 22,19V3L20.33,4.67Z"/>
+            </svg>
+            <h1 class="empty-title">Пока нет новостей</h1>
+            <p class="empty-text">Будьте первым, кто поделится интересной новостью!</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.news-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+/* Messages */
+.messages-container {
+    margin-bottom: 2rem;
+}
+
+.alert {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    border-left: 4px solid;
+}
+
+.alert--success {
+    background-color: rgba(40, 167, 69, 0.1);
+    border-left-color: #28a745;
+    color: #155724;
+}
+
+.alert--info {
+    background-color: rgba(23, 162, 184, 0.1);
+    border-left-color: #17a2b8;
+    color: #0c5460;
+}
+
+.alert--warning {
+    background-color: rgba(255, 193, 7, 0.1);
+    border-left-color: #ffc107;
+    color: #856404;
+}
+
+.alert--error,
+.alert--danger {
+    background-color: rgba(220, 53, 69, 0.1);
+    border-left-color: #dc3545;
+    color: #721c24;
+}
+
+.alert-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.alert-close:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.alert-close svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+/* Tag Filter */
+.tag-filter {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.filter-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    color: #666;
+}
+
+.filter-icon {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+/* News Grid */
+.news-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.news-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: box-shadow 0.3s ease;
+    overflow: hidden;
+}
+
+.news-card:hover {
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.news-card-body {
+    padding: 1.5rem;
+}
+
+/* Header Row */
+.news-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    gap: 1rem;
+}
+
+.news-title {
+    margin: 0;
+    flex: 1;
+}
+
+.news-title-link {
+    color: #333;
+    text-decoration: none;
+    font-size: 1.25rem;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.news-title-link:hover {
+    color: #6266B5;
+}
+
+.news-date {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #666;
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.date-icon {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+/* Meta Info */
+.news-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #666;
+    font-size: 0.875rem;
+}
+
+.meta-icon {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+.reading-icon {
+    fill: #28a745;
+}
+
+/* Content */
+.news-content {
+    display: flex;
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+    align-items: flex-start;
+}
+
+.text-content {
+    flex: 1;
+}
+
+.text-content.has-image {
+    flex: 2;
+}
+
+.article-excerpt {
+    color: #666;
+    line-height: 1.6;
+    margin: 0;
+    text-align: justify;
+}
+
+.image-content {
+    flex: 1;
+}
+
+.article-image {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.article-img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.news-card:hover .article-img {
+    transform: scale(1.05);
+}
+
+.image-badge {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: rgba(0, 0, 0, 0.75);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.badge-icon {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+}
+
+/* Tags */
+.news-tags {
+    margin: 1.5rem 0;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+}
+
+.tags-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    color: #666;
+    font-size: 0.875rem;
+}
+
+.tags-icon {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+.tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.tag {
+    background: #333;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.tag:hover {
+    background: #495057;
+    transform: translateY(-1px);
+    color: white;
+    text-decoration: none;
+}
+
+/* Footer */
+.news-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+}
+
+.new-badge {
+    background: #dc3545;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+/* Buttons */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.button--outline {
+    background: transparent;
+    border-color: currentColor;
+}
+
+.button--primary {
+    color: #6266B5;
+    border-color: #6266B5;
+}
+
+.button--primary:hover {
+    background: #6266B5;
+    color: white;
+    text-decoration: none;
+}
+
+.button-icon {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+/* Pagination */
+.pagination-container {
+    margin-top: 3rem;
+    display: flex;
+    justify-content: center;
+}
+
+.pagination {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: 0.5rem;
+}
+
+.pagination-item {
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.pagination-link {
+    display: block;
+    padding: 0.5rem 1rem;
+    text-decoration: none;
+    color: #333;
+    border: 1px solid #ddd;
+    transition: all 0.2s;
+}
+
+.pagination-item:hover .pagination-link {
+    background: #f8f9fa;
+}
+
+.pagination-active .pagination-link {
+    background: #6266B5;
+    color: white;
+    border-color: #6266B5;
+}
+
+.pagination-ellipsis {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem;
+    color: #666;
+}
+
+/* Empty State */
+.empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+}
+
+.empty-content {
+    text-align: center;
+    max-width: 400px;
+}
+
+.empty-icon {
+    width: 80px;
+    height: 80px;
+    fill: #666;
+    margin-bottom: 1.5rem;
+    opacity: 0.6;
+}
+
+.empty-title {
+    color: #666;
+    margin: 0 0 1rem 0;
+    font-size: 1.5rem;
+}
+
+.empty-text {
+    color: #666;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .news-container {
+        padding: 1rem;
+    }
+    
+    .news-header-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .news-content {
+        flex-direction: column-reverse;
+    }
+    
+    .news-footer {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    
+    .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}

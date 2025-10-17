@@ -1,0 +1,667 @@
+/* Основные стили страницы */
+.team-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+/* Хлебные крошки */
+.breadcrumbs {
+    margin-bottom: 2rem;
+}
+
+.breadcrumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: 0.5rem;
+}
+
+.breadcrumbs__item {
+    display: flex;
+    align-items: center;
+}
+
+.breadcrumbs__item:not(:last-child)::after {
+    content: "›";
+    margin-left: 0.5rem;
+    color: var(--primary-color);
+}
+
+.breadcrumbs__link {
+    color: var(--primary-color);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.breadcrumbs__link:hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
+}
+
+.breadcrumbs__item--current {
+    color: var(--text-muted);
+}
+
+/* Шапка страницы */
+.page-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+@media (min-width: 768px) {
+    .page-header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+}
+
+.page-header__info {
+    flex-grow: 1;
+}
+
+.page-header__title {
+    font-size: 1.75rem;
+    margin: 0 0 0.5rem 0;
+    color: var(--text-dark);
+}
+
+/* Бейдж статуса */
+.status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.status-badge--success {
+    background-color: var(--success-color);
+    color: white;
+}
+
+.status-badge--danger {
+    background-color: var(--danger-color);
+    color: white;
+}
+
+.status-badge--warning {
+    background-color: var(--warning-color);
+    color: var(--text-dark);
+}
+
+.status-badge--secondary {
+    background-color: var(--secondary-color);
+    color: white;
+}
+
+/* Кнопка "Назад" */
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--primary-color);
+    border-radius: 0.25rem;
+    color: var(--primary-color);
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.back-button:hover {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* Макет страницы */
+.page-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+@media (min-width: 992px) {
+    .page-layout {
+        flex-direction: row;
+        align-items: flex-start;
+    }
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0; /* Фикс для flexbox */
+}
+
+.sidebar {
+    width: 100%;
+}
+
+@media (min-width: 992px) {
+    .sidebar {
+        width: 420px;
+        position: sticky;
+        top: 1rem;
+    }
+}
+
+/* Карточки */
+.card {
+    background: #E6E5F3;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.card__header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+@media (min-width: 576px) {
+    .card__header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+}
+
+.card__body {
+    padding: 1.5rem;
+}
+
+.card__body--centered {
+    text-align: center;
+}
+
+.card__title {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--text-dark);
+}
+
+.card__title--success {
+    color: var(--success-color);
+}
+
+.card__title--warning {
+    color: var(--warning-color);
+}
+
+.card__title--danger {
+    color: var(--danger-color);
+}
+
+.card__title--info {
+    color: var(--info-color);
+}
+
+.card__title--secondary {
+    color: var(--secondary-color);
+}
+
+.card__subtitle {
+    margin: 0.5rem 0;
+    font-size: 1.1rem;
+    color: var(--text-dark);
+}
+
+.card__text {
+    margin: 0.5rem 0;
+    line-height: 1.5;
+}
+
+.card__text--muted {
+    color: var(--text-muted);
+}
+
+/* Прогресс-бар */
+.progress-bar {
+    height: 0.5rem;
+    background: var(--border-color);
+    border-radius: 0.25rem;
+    overflow: hidden;
+}
+
+.progress-bar__fill {
+    height: 100%;
+    transition: width 0.3s ease;
+}
+
+.progress-bar__fill--success {
+    background: var(--success-color);
+}
+
+.progress-bar__fill--warning {
+    background: var(--warning-color);
+}
+
+.progress-bar__fill--danger {
+    background: var(--danger-color);
+}
+
+/* Сетка участников */
+.members-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+/* Карточка участника */
+.member-card {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.member-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.member-card__icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--light-bg);
+    border-radius: 50%;
+    margin-right: 1rem;
+    color: var(--primary-color);
+}
+
+.member-card__icon--captain {
+    color: var(--warning-color);
+    background-color: rgba(255, 193, 7, 0.1);
+}
+
+.member-card__info {
+    flex: 1;
+    min-width: 0;
+}
+
+.member-card__name {
+    margin: 0 0 0.25rem 0;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.member-card__role {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.member-card__link {
+    color: var(--primary-color);
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: background-color 0.2s;
+}
+
+.member-card__link:hover {
+    background-color: rgba(98, 102, 181, 0.1);
+}
+
+/* Уведомления */
+.notification {
+    padding: 1rem;
+    margin: 1rem 0;
+    border-left: 4px solid;
+    border-radius: 0 0.25rem 0.25rem 0;
+}
+
+.notification--warning {
+    background-color: rgba(255, 193, 7, 0.1);
+    border-left-color: var(--warning-color);
+}
+
+.notification__title {
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+}
+
+.notification__text {
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+/* Кнопки */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.button--primary {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.button--primary:hover {
+    background-color: var(--primary-dark);
+}
+
+.button--secondary {
+    background-color: var(--secondary-color);
+    color: white;
+}
+
+.button--secondary:hover {
+    background-color: var(--secondary-dark);
+}
+
+.button--success {
+    background-color: var(--success-color);
+    color: white;
+}
+
+.button--success:hover {
+    background-color: var(--success-dark);
+}
+
+.button--danger {
+    background-color: var(--danger-color);
+    color: white;
+}
+
+.button--danger:hover {
+    background-color: var(--danger-dark);
+}
+
+.button--warning {
+    background-color: var(--warning-color);
+    color: var(--text-dark);
+}
+
+.button--warning:hover {
+    background-color: var(--warning-dark);
+}
+
+.button--outline {
+    background-color: transparent;
+}
+
+.button--outline.button--primary {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.button--outline.button--primary:hover {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.button--outline.button--secondary {
+    border-color: var(--secondary-color);
+    color: var(--secondary-color);
+}
+
+.button--outline.button--secondary:hover {
+    background-color: var(--secondary-color);
+    color: white;
+}
+
+.button--outline.button--danger {
+    border-color: var(--danger-color);
+    color: var(--danger-color);
+}
+
+.button--outline.button--danger:hover {
+    background-color: var(--danger-color);
+    color: white;
+}
+
+.button--outline.button--warning {
+    border-color: var(--warning-color);
+    color: var(--warning-color);
+}
+
+.button--outline.button--warning:hover {
+    background-color: var(--warning-color);
+    color: var(--text-dark);
+}
+
+.button--small {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+}
+
+.button--wide {
+    width: 100%;
+}
+
+/* Группы кнопок */
+.button-group {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.button-group--vertical {
+    flex-direction: column;
+}
+
+/* Иконки */
+.icon {
+    width: 1em;
+    height: 1em;
+    vertical-align: middle;
+    fill: currentColor;
+}
+
+.icon--success {
+    color: var(--success-color);
+}
+
+.icon--warning {
+    color: var(--warning-color);
+}
+
+.icon--danger {
+    color: var(--danger-color);
+}
+
+.icon--info {
+    color: var(--info-color);
+}
+
+.icon--secondary {
+    color: var(--secondary-color);
+}
+
+/* Модальное окно */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    padding: 1rem;
+}
+
+.modal--visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal__overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal__content {
+    position: relative;
+    background: white;
+    border-radius: 0.5rem;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    animation: modalFadeIn 0.3s ease;
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal__header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal__title {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.modal__close {
+    background: none;
+    border: none;
+    padding: 0.5rem;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: color 0.2s;
+}
+
+.modal__close:hover {
+    color: var(--text-dark);
+}
+
+.modal__body {
+    padding: 1.5rem;
+}
+
+.modal__text {
+    margin: 0 0 1rem 0;
+}
+
+.modal__text--danger {
+    color: var(--danger-color);
+    font-size: 0.875rem;
+}
+
+.modal__footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+/* Переменные */
+:root {
+    --primary-color: #FF6D00;
+    --primary-dark: #dd7600;
+    --secondary-color: #6266B5;
+    --secondary-dark: #FF6D00;
+    --success-color: #28a745;
+    --success-dark: #218838;
+    --danger-color: #dc3545;
+    --danger-dark: #c82333;
+    --warning-color: #ffbf00;
+    --warning-dark: #fc9e12;
+    --info-color: #17a2b8;
+    --light-bg: #f8f9fa;
+    --border-color: #6266B5;
+    --text-dark: #222547;
+    --text-muted: #4e4343;
+}
+
+/* Адаптивные исправления */
+@media (max-width: 576px) {
+    .card__header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .progress-bar {
+        width: 100%;
+    }
+}
+
+@media (min-width: 992px) {
+    .grid {
+        grid-template-columns: 2fr 1fr;
+    }
+}
+
+/* Текст */
+.text-muted {
+    color: #222547;
+}
+
+.text-center {
+    text-align: center;
+}
+
+/* Отступы */
+.mb-3 {
+    margin-bottom: 1rem;
+}
+
+.mb-4 {
+    margin-bottom: 1.5rem;
+}
+
+/* Разное */
+.flex-grow-1 {
+    flex-grow: 1;
+}
+
+.d-flex {
+    display: flex;
+}
+
+.align-items-center {
+    align-items: center;
+}
+
+.justify-content-between {
+    justify-content: space-between;
+}

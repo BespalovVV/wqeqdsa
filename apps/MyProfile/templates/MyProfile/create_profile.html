@@ -1,0 +1,734 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="create-profile-container">
+    <div class="create-profile-card">
+        <div class="form-header">
+            <h1 class="form-title">Создание профиля</h1>
+            <p class="form-subtitle">Заполните информацию о себе для завершения регистрации</p>
+        </div>
+
+        <div class="form-body">
+            <form id="profileForm" method="post" enctype="multipart/form-data" class="profile-form">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                    <div class="form-group" id="div_{{ field.name }}">
+                        <label class="form-label">
+                            {% if field.name == 'resume_file' %}
+                                Загрузите файл резюме (PDF, DOC, DOCX)
+                            {% elif field.name == 'birth_date' %}
+                                Дата рождения
+                            {% elif field.name == 'graduate_date' %}
+                                Дата поступления в университет
+                            {% else %}
+                                {{ field.help_text }}
+                            {% endif %}
+                            {% if field.field.required %}<span class="required">*</span>{% endif %}
+                        </label>
+                        
+                        {% if field.name == 'resume_file' %}
+                            <input type="file" 
+                                   name="{{ field.name }}" 
+                                   id="{{ field.id_for_label }}"
+                                   class="file-input"
+                                   accept=".pdf,.doc,.docx">
+                            
+                            <div class="form-hint">
+                                Поддерживаемые форматы: PDF, DOC, DOCX. Максимальный размер: 10MB
+                            </div>
+                            
+                        {% elif field.name == 'birth_date' or field.name == 'graduate_date' %}
+                            <input type="date" 
+                                   name="{{ field.name }}" 
+                                   id="{{ field.id_for_label }}"
+                                   class="form-input"
+                                   value="{{ field.value|default:'' }}"
+                                   {% if field.field.required %}required{% endif %}>
+                            
+                            <div class="form-hint">
+                                {% if field.name == 'birth_date' %}
+                                    Введите дату вашего рождения
+                                {% else %}
+                                    Введите дату поступления в университет (только для студентов)
+                                {% endif %}
+                            </div>
+                            
+                        {% else %}
+                            {% if field.field.widget.input_type == 'select' %}
+                                <select name="{{ field.name }}" 
+                                        id="{{ field.id_for_label }}"
+                                        class="form-select"
+                                        {% if field.field.required %}required{% endif %}>
+                                    <option value="">Выберите...</option>
+                                    {% for choice in field.field.choices %}
+                                        {% if choice.0 %}
+                                            <option value="{{ choice.0 }}" 
+                                                    {% if choice.0 == field.value %}selected{% endif %}>
+                                                {{ choice.1 }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </select>
+                            {% else %}
+                                <input type="{{ field.field.widget.input_type }}"
+                                       name="{{ field.name }}"
+                                       id="{{ field.id_for_label }}"
+                                       class="form-input"
+                                       value="{{ field.value|default:'' }}"
+                                       placeholder="Введите {{ field.help_text|lower }}"
+                                       {% if field.field.required %}required{% endif %}>
+                            {% endif %}
+                        {% endif %}
+                        
+                        {% if field.errors %}
+                            <div class="form-error">
+                                {% for error in field.errors %}
+                                    <span class="error-item">{{ error|escape }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <div class="form-actions">
+                    <button type="submit" class="button button--primary button--lg">
+                        <svg class="button-icon" viewBox="0 0 24 24">
+                            <path d="M17,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3M19,19H5V5H16.17L19,7.83V19M12,12A4,4 0 0,0 8,16A4,4 0 0,0 12,20A4,4 0 0,0 16,16A4,4 0 0,0 12,12M12,18A2,2 0 0,1 10,16A2,2 0 0,1 12,14A2,2 0 0,1 14,16A2,2 0 0,1 12,18Z"/>
+                        </svg>
+                        Создать профиль
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.create-profile-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+}
+
+.create-profile-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    width: 100%;
+}
+
+.form-header {
+    background: linear-gradient(135deg, #6266B5, #52559e);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    color: white;
+}
+
+.form-title {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.75rem;
+    font-weight: 600;
+}
+
+.form-subtitle {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 1rem;
+}
+
+.form-body {
+    padding: 2.5rem 2rem;
+}
+
+/* Form Styles */
+.profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #333;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.required {
+    color: #dc3545;
+    font-weight: 600;
+}
+
+.form-input,
+.form-select,
+.file-input {
+    padding: 0.75rem 1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all 0.3s ease;
+    background: #fff;
+}
+
+.form-input:focus,
+.form-select:focus,
+.file-input:focus {
+    outline: none;
+    border-color: #6266B5;
+    box-shadow: 0 0 0 3px rgba(98, 102, 181, 0.1);
+}
+
+.form-select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23666' d='M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 16px;
+    padding-right: 3rem;
+}
+
+.file-input {
+    padding: 0.5rem;
+    cursor: pointer;
+}
+
+.file-input::file-selector-button {
+    background: #6266B5;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background-color 0.3s;
+}
+
+.file-input::file-selector-button:hover {
+    background: #52559e;
+}
+
+.form-hint {
+    color: #666;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.form-error {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.error-item {
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+/* Buttons */
+.form-actions {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e9ecef;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    gap: 0.75rem;
+    font-size: 1rem;
+    cursor: pointer;
+    font-family: inherit;
+    width: 100%;
+}
+
+.button--lg {
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+}
+
+.button--primary {
+    background: #6266B5;
+    color: white;
+    border-color: #6266B5;
+}
+
+.button--primary:hover {
+    background: #52559e;
+    border-color: #52559e;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(98, 102, 181, 0.4);
+}
+
+.button-icon {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+/* Status-specific fields */
+.status-field {
+    display: none;
+    animation: fadeInUp 0.3s ease-out;
+}
+
+.status-field.active {
+    display: flex;
+}
+
+/* Progress indicator */
+.form-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.progress-step {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: #666;
+}
+
+.progress-step.active {
+    color: #6266B5;
+    font-weight: 600;
+}
+
+.progress-step.completed {
+    color: #28a745;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .create-profile-container {
+        padding: 1rem;
+        align-items: flex-start;
+    }
+    
+    .form-header {
+        padding: 2rem 1.5rem;
+    }
+    
+    .form-body {
+        padding: 2rem 1.5rem;
+    }
+    
+    .form-title {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-header {
+        padding: 1.5rem 1rem;
+    }
+    
+    .form-body {
+        padding: 1.5rem 1rem;
+    }
+    
+    .form-input,
+    .form-select,
+    .file-input {
+        padding: 0.625rem 0.875rem;
+    }
+    
+    .button--lg {
+        padding: 0.875rem 1.5rem;
+        font-size: 1rem;
+    }
+}
+
+/* Animation */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.create-profile-card {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.form-group {
+    animation: fadeInUp 0.6s ease-out;
+    animation-fill-mode: both;
+}
+
+.form-group:nth-child(1) { animation-delay: 0.1s; }
+.form-group:nth-child(2) { animation-delay: 0.2s; }
+.form-group:nth-child(3) { animation-delay: 0.3s; }
+.form-group:nth-child(4) { animation-delay: 0.4s; }
+
+/* Focus states for accessibility */
+.form-input:focus-visible,
+.form-select:focus-visible,
+.file-input:focus-visible,
+.button:focus-visible {
+    outline: 3px solid #6266B5;
+    outline-offset: 2px;
+}
+
+/* Loading state */
+.form-submitting {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.form-submitting .button--primary::after {
+    content: '';
+    width: 16px;
+    height: 16px;
+    border: 2px solid transparent;
+    border-top: 2px solid currentColor;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-left: 0.5rem;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Field validation states */
+.form-input:valid {
+    border-color: #28a745;
+}
+
+.form-input:invalid:not(:focus):not(:placeholder-shown) {
+    border-color: #dc3545;
+}
+
+/* Custom date input */
+input[type="date"] {
+    position: relative;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    background: transparent;
+    bottom: 0;
+    color: transparent;
+    cursor: pointer;
+    height: auto;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: auto;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    console.log('Форма создания профиля загружена');
+
+    // Форматирование номера телефона
+    function formatPhoneNumber(event) {
+        const input = event.target;
+        let value = input.value.replace(/\D/g, '');
+        
+        if (value.startsWith("8")) {
+            value = '7' + value.slice(1);
+        }
+        
+        if (value.length > 11) {
+            value = value.slice(0, 11);
+        }
+        
+        let formatted = '+7';
+        if (value.length > 1) {
+            formatted += ` (${value.slice(1, 4)}`;
+        }
+        if (value.length >= 5) {
+            formatted += `) ${value.slice(4, 7)}`;
+        }
+        if (value.length >= 8) {
+            formatted += ` ${value.slice(7, 9)}`;
+        }
+        if (value.length >= 10) {
+            formatted += ` ${value.slice(9, 11)}`;
+        }
+        
+        input.value = formatted;
+    }
+
+    // Применяем форматирование при вводе в поле номера телефона
+    const phoneInput = document.getElementById('id_contact_info');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', formatPhoneNumber);
+        
+        // Добавляем плейсхолдер для подсказки
+        phoneInput.placeholder = '+7 (999) 999 99 99';
+    }
+
+    // Валидация файла резюме
+    const resumeFileInput = document.getElementById('id_resume_file');
+    if (resumeFileInput) {
+        resumeFileInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const allowedTypes = [
+                    'application/pdf',
+                    'application/msword',
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                ];
+                const maxSize = 10 * 1024 * 1024; // 10MB
+
+                if (!allowedTypes.includes(file.type)) {
+                    showFieldError(resumeFileInput, 'Пожалуйста, выберите файл в формате PDF, DOC или DOCX');
+                    event.target.value = '';
+                    return;
+                }
+
+                if (file.size > maxSize) {
+                    showFieldError(resumeFileInput, 'Размер файла не должен превышать 10MB');
+                    event.target.value = '';
+                    return;
+                }
+                
+                // Убираем ошибку, если валидация прошла успешно
+                clearFieldError(resumeFileInput);
+            }
+        });
+    }
+
+    // Валидация дат
+    const birthDateInput = document.getElementById('id_birth_date');
+    const graduateDateInput = document.getElementById('id_graduate_date');
+
+    if (birthDateInput) {
+        birthDateInput.addEventListener('change', function(event) {
+            const selectedDate = new Date(event.target.value);
+            const today = new Date();
+            const minAge = new Date();
+            minAge.setFullYear(today.getFullYear() - 100); // Максимальный возраст 100 лет
+
+            if (selectedDate > today) {
+                showFieldError(birthDateInput, 'Дата рождения не может быть в будущем');
+                event.target.value = '';
+                return;
+            }
+
+            if (selectedDate < minAge) {
+                showFieldError(birthDateInput, 'Дата рождения слишком далеко в прошлом');
+                event.target.value = '';
+                return;
+            }
+            
+            clearFieldError(birthDateInput);
+        });
+    }
+
+    if (graduateDateInput) {
+        graduateDateInput.addEventListener('change', function(event) {
+            const selectedDate = new Date(event.target.value);
+            const today = new Date();
+            const minDate = new Date();
+            minDate.setFullYear(today.getFullYear() - 50); // Максимум 50 лет назад
+
+            if (selectedDate > today) {
+                showFieldError(graduateDateInput, 'Дата поступления не может быть в будущем');
+                event.target.value = '';
+                return;
+            }
+
+            if (selectedDate < minDate) {
+                showFieldError(graduateDateInput, 'Дата поступления слишком далеко в прошлом');
+                event.target.value = '';
+                return;
+            }
+            
+            clearFieldError(graduateDateInput);
+        });
+    }
+
+    // Динамическое отображение полей в зависимости от статуса
+    function updateFormFields() {
+        const status = document.getElementById('id_status_id').value;
+        const studentFields = ['div_direction', 'div_graduate_date'];
+        const teacherFields = ['div_job_title', 'div_department'];
+        const companyFields = ['div_company_title', 'div_company_info', 'div_company_links'];
+
+        const allFields = [...studentFields, ...teacherFields, ...companyFields];
+
+        // Скрываем все поля
+        allFields.forEach(function (fieldId) {
+            const fieldElement = document.getElementById(fieldId);
+            if (fieldElement) {
+                fieldElement.style.display = 'none';
+                const inputs = fieldElement.querySelectorAll('input, textarea, select');
+                inputs.forEach(input => {
+                    input.disabled = true;
+                    input.removeAttribute('required');
+                });
+            }
+        });
+
+        // Показываем соответствующие поля
+        let showFields = [];
+        if (status === 'student') {
+            showFields = studentFields;
+        } else if (status === 'teacher') {
+            showFields = teacherFields;
+        } else if (status === 'company') {
+            showFields = companyFields;
+        }
+
+        showFields.forEach(function (fieldId) {
+            const fieldElement = document.getElementById(fieldId);
+            if (fieldElement) {
+                fieldElement.style.display = 'flex';
+                const inputs = fieldElement.querySelectorAll('input, textarea, select');
+                inputs.forEach(input => {
+                    input.disabled = false;
+                    if (input.tagName !== 'SELECT' || input.value !== '') {
+                        input.setAttribute('required', 'required');
+                    }
+                });
+                
+                // Анимация появления
+                fieldElement.style.animation = 'fadeInUp 0.3s ease-out';
+            }
+        });
+    }
+
+    // Изначально скрываем все поля, специфичные для статусов
+    updateFormFields();
+
+    // Добавляем обработчик событий для изменения статуса
+    const statusSelect = document.getElementById('id_status_id');
+    if (statusSelect) {
+        statusSelect.addEventListener('change', updateFormFields);
+    }
+
+    // Вспомогательные функции для отображения ошибок
+    function showFieldError(input, message) {
+        clearFieldError(input);
+        
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'form-error';
+        errorDiv.innerHTML = `<span class="error-item">${message}</span>`;
+        
+        input.parentNode.insertBefore(errorDiv, input.nextElementSibling);
+        input.style.borderColor = '#dc3545';
+    }
+
+    function clearFieldError(input) {
+        const existingError = input.parentNode.querySelector('.form-error');
+        if (existingError) {
+            existingError.remove();
+        }
+        input.style.borderColor = '#e0e0e0';
+    }
+
+    // Валидация формы при отправке
+    const profileForm = document.getElementById('profileForm');
+    if (profileForm) {
+        profileForm.addEventListener('submit', function (e) {
+            let isValid = true;
+            
+            // Проверяем обязательные поля
+            const requiredFields = this.querySelectorAll('[required]');
+            requiredFields.forEach(field => {
+                if (!field.value.trim() && !field.disabled) {
+                    isValid = false;
+                    showFieldError(field, 'Это поле обязательно для заполнения');
+                } else {
+                    clearFieldError(field);
+                }
+            });
+
+            // Проверяем email формат
+            const emailField = document.getElementById('id_email');
+            if (emailField && emailField.value) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(emailField.value)) {
+                    isValid = false;
+                    showFieldError(emailField, 'Введите корректный email адрес');
+                }
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+                
+                // Прокручиваем к первой ошибке
+                const firstError = this.querySelector('.form-error');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            } else {
+                // Добавляем индикатор загрузки
+                this.classList.add('form-submitting');
+                
+                // Отключаем скрытые поля перед отправкой
+                document.querySelectorAll('.form-group[style*="display: none"] input, .form-group[style*="display: none"] textarea, .form-group[style*="display: none"] select')
+                    .forEach(input => input.disabled = true);
+            }
+        });
+    }
+
+    // Автоматическое сохранение в localStorage (опционально)
+    let saveTimeout;
+    const formInputs = profileForm.querySelectorAll('input, textarea, select');
+    formInputs.forEach(input => {
+        // Восстанавливаем значения из localStorage
+        const savedValue = localStorage.getItem(`profile_${input.name}`);
+        if (savedValue && !input.value) {
+            input.value = savedValue;
+        }
+        
+        input.addEventListener('input', function() {
+            clearTimeout(saveTimeout);
+            
+            // Сохраняем в localStorage
+            localStorage.setItem(`profile_${this.name}`, this.value);
+            
+            saveTimeout = setTimeout(() => {
+                console.log('Автосохранение данных формы...');
+            }, 1000);
+        });
+    });
+
+    // Очистка localStorage после успешной отправки
+    profileForm.addEventListener('submit', function() {
+        formInputs.forEach(input => {
+            localStorage.removeItem(`profile_${input.name}`);
+        });
+    });
+});
+</script>
+{% endblock %}

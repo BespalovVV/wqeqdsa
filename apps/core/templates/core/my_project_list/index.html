@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    <title>Мои проекты</title>
+{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/main.css' %}">
+<div class="container mt-4">
+    <!-- Заголовок и действия -->
+    <div class="my-project-header">
+        <p class="my-projects-header-r">МОИ <br> ПРОЕКТЫ</p>
+        <img class="main-img" src="{% static 'my_project_list/main-img.png' %}" alt="Логотип">
+        <div class="create-project-button-conteiner">
+            <p>Здесь хранятся все ваши <br> проекты, мероприятия, <br> конкурсы и прочие активности. <br> Если вы не нашли подходящий <br> для себя проект, то создайте <br> свой!</p>
+            <div class="buttons-conteiner-my-project">
+            {% if user.is_authenticated %}
+                <a class="button button--primary" href="{% url 'core:project_create' %}">
+                    Создать
+                </a>
+                {% if perms.core.can_moderate_projects %}
+                    <a class="button button--primary" href="{% url 'core:new_pending_projects_mod' %}">
+                        Модерация
+                    </a>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>Войдите, чтобы добавить проект
+                </div>
+            {% endif %}
+            </div>
+        </div>
+    </div>
+    <!-- Организованные проекты -->
+    <div class="border-radius-header">
+        Организатор
+    </div>
+    {% if owned_projects %}
+        <div class="scroll-next-container">
+            <button class="button button--primary" onclick="scrollProjects('projectsContainer')">Далее →</button>
+        </div>
+        <div class="project-cards-space-scroll" id="projectsContainer">
+            {% for project in owned_projects %}
+                {% include 'core/components/project_card.html' with project=project %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="project-no-owned">
+            <div class="text-muted">Нет организованных проектов <br> Создайте свой первый проект!</div>
+            <a href="{% url 'core:project_create' %}" class="button button--primary">
+                Создать проект
+            </a>
+        </div>
+    {% endif %}
+
+    <!-- Проекты как участник -->
+    <div class="border-radius-header">
+        Участник
+    </div>
+    {% if part_projects %}
+    <div class="scroll-next-container">
+        <button class="button button--primary" onclick="scrollProjects('projectsContainer1')">Далее →</button>
+    </div>
+        <div class="project-cards-space-scroll" id="projectsContainer1">
+            {% for project in part_projects %}
+                {% include 'core/components/project_card.html' with project=project %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="project-no-owned">
+            <div class="text-muted">Не участвуете в проектах <br> Найдите интересные проекты для участия!</div>
+            <a class="button button--primary" href="{% url 'core:project_list' %}">Проекты</a>
+        </div>
+    {% endif %}
+</div>
+<script>
+    function scrollProjects(str) {
+        string = str
+        const container = document.getElementById(string);
+        container.scrollBy({
+            left: 620,
+            behavior: 'smooth'
+        });
+    }
+</script>
+{% endblock %}

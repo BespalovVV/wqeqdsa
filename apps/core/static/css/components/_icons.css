@@ -1,0 +1,34 @@
+.icon {
+    display: inline-flex;
+    width: 1em;
+    height: 1em;
+    vertical-align: middle;
+}
+
+/* Специфичные иконки */
+.icon--person:before {
+    content: "👤";
+}
+.icon--at:before {
+    content: "@";
+}
+.icon--envelope:before {
+    content: "✉";
+}
+.icon--people:before {
+    content: "👥";
+}
+.icon--warning:before {
+    content: "⚠";
+}
+.icon--lock:before {
+    content: "🔒";
+}
+.icon--calendar::before {
+    content: "📅";
+}
+.icon--success { color: var(--color-success); }
+.icon--warning { color: var(--color-warning); }
+.icon--danger { color: var(--color-danger); }
+.icon--info { color: var(--color-info); }
+.icon--secondary { color: var(--color-secondary); }

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}
+    <title>Заявки на проект - {{ project.project_name }}</title>
+{% endblock %}
+{% block content %}
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% if user.is_authenticated %}
+        {% if is_author %}
+            <div class="project-applications-page">
+                <div class="project-container">
+                    <h1 class="project-header">Заявки на проект "{{ project.project_name }}"</h1>
+                    <a class="button button--primary" href="{% url 'core:project_detail' project.id %}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-double-left" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M8.354 1.646a.5.5 0 0 1 0 .708L2.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+                        <path fill-rule="evenodd" d="M12.354 1.646a.5.5 0 0 1 0 .708L6.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+                        </svg> Вернуться к проекту
+                    </a>
+                </div>
+
+                {% if project_entries %}
+                    <!-- Статистика заявок -->
+                <div class="stats-grid">
+                    <article class="stats-card">
+                        <div class="stats-card__content">
+                            <div class="stats-card__value">{{ project_entries.paginator.count }}</div>
+                            <div class="stats-card__label">Всего заявок</div>
+                        </div>
+                    </article>
+                    <article class="stats-card">
+                        <div class="stats-card__content">
+                            <div class="stats-card__value">
+                                {% with pending_count=project_entries.object_list|length %}
+                                    {{ pending_count }}
+                                {% endwith %}
+                            </div>
+                            <div class="stats-card__label">На странице</div>
+                        </div>
+                    </article>
+                </div>
+
+                    <!-- Список заявок -->
+                    <div class="applications-list">
+                        {% for entry in project_entries %}
+                            <div class="application-card">
+                                <div class="application-header">
+                                    <div class="application-user">
+                                        <h3 class="application-user__name">
+                                            <a href="{% url 'MyProfile:view_user_profile' entry.user.id %}">
+                                                <span class="icon icon--person"></span>{{ entry.user.get_name }}
+                                            </a>
+                                        </h3>
+                                    </div>
+                                    
+                                    <div class="application-status">
+                                        {% if entry.status == 'pen' %}
+                                            <span class="status-badge">{{ entry.get_status_display }}</span>
+                                        {% elif entry.status == 'acc' %}
+                                            <span class="status-badge">{{ entry.get_status_display }}</span>
+                                        {% elif entry.status == 'den' %}
+                                            <span class="status-badge">{{ entry.get_status_display }}</span>
+                                        {% elif entry.status == 'kicked' %}
+                                            <span class="status-badge">{{ entry.get_status_display }}</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="application-dates">
+                                        <div class="application-date">
+                                            <span class="icon icon--calendar-plus"></span>
+                                            Заявка: {{ entry.pub_date|date:"d.m.Y H:i" }}
+                                        </div>
+                                        <div class="application-date">
+                                            <span class="icon icon--calendar-check"></span>
+                                            Изменен: {{ entry.status_changed_date|date:"d.m.Y H:i" }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="action-buttons">
+                                    {% if entry.status == 'pen' %}
+                                        <a class="button button--success" href="{% url 'core:accept_or_deny_applicant' project.id entry.id 'accepted' %}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-square-fill" viewBox="0 0 16 16">
+                                            <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2zm6.5 4.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3a.5.5 0 0 1 1 0z"/>
+                                            </svg> Принять
+                                        </a>
+                                        <a class="button button--danger" href="{% url 'core:accept_or_deny_applicant' project.id entry.id 'denied' %}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                                            <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/>
+                                            </svg> Отклонить
+                                        </a>
+                                    {% elif entry.status == 'acc' %}
+                                        <a class="button button--warning" href="{% url 'core:accept_or_deny_applicant' project.id entry.id 'kicked' %}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                                            <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/>
+                                            </svg>Исключить
+                                        </a>
+                                    {% elif entry.status == 'den' %}
+                                        <a class="button button--success" href="{% url 'core:accept_or_deny_applicant' project.id entry.id 'accepted' %}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-clockwise" viewBox="0 0 16 16">
+                                            <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
+                                            <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
+                                            </svg>Принять обратно
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Пагинация -->
+                    {% if project_entries.has_other_pages %}
+                        <div class="pagination">
+                            {% if project_entries.has_previous %}
+                                <a class="pagination__link" href="?page=1">Первая</a>
+                                <a class="pagination__link" href="?page={{ project_entries.previous_page_number }}">Предыдущая</a>
+                            {% endif %}
+
+                            <span class="pagination__current">
+                                Страница {{ project_entries.number }} из {{ project_entries.paginator.num_pages }}
+                            </span>
+
+                            {% if project_entries.has_next %}
+                                <a class="pagination__link" href="?page={{ project_entries.next_page_number }}">Следующая</a>
+                                <a class="pagination__link" href="?page={{ project_entries.paginator.num_pages }}">Последняя</a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state__icon">
+                            <span class="icon icon--inbox"></span>
+                        </div>
+                        <h3 class="empty-state__title">Заявок пока нет</h3>
+                        <p class="empty-state__text">Пока никто не подал заявку на участие в вашем проекте.</p>
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="access-denied">
+                <div class="access-denied__icon">
+                    <span class="icon icon--exclamation-triangle"></span>
+                </div>
+                <h3 class="access-denied__title">Доступ ограничен</h3>
+                <p class="access-denied__text">Только автор проекта может просматривать заявки.</p>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="access-denied">
+            <div class="access-denied__icon">
+                <span class="icon icon--person-lock"></span>
+            </div>
+            <h3 class="access-denied__title">Требуется авторизация</h3>
+            <p class="access-denied__text">Войдите в систему, чтобы просматривать эту страницу.</p>
+            <a href="{% url 'login' %}" class="button button--primary">Войти</a>
+        </div>
+    {% endif %}
+{% endblock %}

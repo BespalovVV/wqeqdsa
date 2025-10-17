@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Панель верификации проектов</title>
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <!-- Заголовок и статистика -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Панель верификации проектов</h1>
+        <div class="d-flex gap-2">
+            <span class="badge bg-warning fs-6">{{ stats.pending_count }} ожидает</span>
+            <span class="badge bg-success fs-6">{{ stats.approved_count }} одобрено</span>
+            <span class="badge bg-danger fs-6">{{ stats.rejected_count }} отклонено</span>
+        </div>
+    </div>
+
+    <!-- Статистика дашборда -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ stats.pending_count }}</h3>
+                    <small>Ожидает рассмотрения</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ stats.approved_count }}</h3>
+                    <small>Одобрено</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ stats.rejected_count }}</h3>
+                    <small>Отклонено</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ stats.total_count }}</h3>
+                    <small>Всего заявок</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Фильтры и поиск -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" name="search" 
+                               value="{{ search_query|default:'' }}" 
+                               placeholder="Поиск по проекту или автору...">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" name="status">
+                        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Все статусы</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Ожидает рассмотрения</option>
+                        <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Одобрено</option>
+                        <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Отклонено</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel me-1"></i>Фильтр
+                    </button>
+                </div>
+                <div class="col-md-1">
+                    <a href="{% url 'core:moderator_verification_panel' %}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Список заявок -->
+    {% if verification_requests %}
+        <div class="row">
+            {% for request in verification_requests %}
+                <div class="col-12 mb-4">
+                    <div class="card shadow-sm {% if request.status == 'pending' %}border-warning{% elif request.status == 'approved' %}border-success{% elif request.status == 'rejected' %}border-danger{% endif %}">
+                        <div class="card-header {% if request.status == 'pending' %}bg-warning bg-opacity-10{% elif request.status == 'approved' %}bg-success bg-opacity-10{% elif request.status == 'rejected' %}bg-danger bg-opacity-10{% endif %}">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <a href="{% url 'core:project_detail' request.project.id %}" 
+                                       class="text-decoration-none">
+                                        {{ request.project.project_name }}
+                                    </a>
+                                </h5>
+                                <span class="badge {% if request.status == 'pending' %}bg-warning text-dark{% elif request.status == 'approved' %}bg-success{% elif request.status == 'rejected' %}bg-danger{% endif %} fs-6">
+                                    {{ request.get_status_display }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <!-- Информация о проекте -->
+                                <div class="col-md-4">
+                                    <div class="mb-2">
+                                        <strong>Автор заявки:</strong> {{ request.requested_by.get_name }}
+                                    </div>
+                                    <div class="mb-2">
+                                        <strong>Подано:</strong> {{ request.created_at|date:"d.m.Y H:i" }}
+                                    </div>
+                                    <div class="d-flex gap-1">
+                                        <span class="badge bg-primary">{{ request.project.event_type }}</span>
+                                        <span class="badge bg-secondary">{{ request.project.direction_type }}</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Статистика результатов -->
+                                <div class="col-md-4 text-center">
+                                    <div class="mb-2">
+                                        <span class="fw-bold fs-5">{{ request.verified_results }}/{{ request.total_results }}</span>
+                                        <small class="text-muted d-block">результатов верифицировано</small>
+                                    </div>
+                                    {% if request.total_results > 0 %}
+                                    <div class="progress" style="height: 8px;">
+                                        {% widthratio request.verified_results request.total_results 100 as progress_width %}
+                                        <div class="progress-bar bg-success" style="width: {{ progress_width }}%"></div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Действия -->
+                                <div class="col-md-4 text-end">
+                                    <div class="btn-group-vertical w-100">
+                                        <a href="{% url 'core:verification_detail' request.id %}" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-eye me-1"></i>Подробнее
+                                        </a>
+                                        {% if request.status == 'pending' %}
+                                            <a href="{% url 'core:process_verification_request' request.id %}" 
+                                               class="btn btn-success btn-sm">
+                                                <i class="bi bi-check-all me-1"></i>Рассмотреть заявку
+                                            </a>
+                                        {% elif request.status == 'approved' %}
+                                            <small class="text-success mt-1">
+                                                <i class="bi bi-person me-1"></i>{{ request.moderator.get_name }}
+                                                <br>{{ request.reviewed_at|date:"d.m.Y H:i" }}
+                                            </small>
+                                        {% elif request.status == 'rejected' %}
+                                            <small class="text-danger mt-1">
+                                                <i class="bi bi-person me-1"></i>{{ request.moderator.get_name }}
+                                                <br>{{ request.reviewed_at|date:"d.m.Y H:i" }}
+                                            </small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Пагинация -->
+        {% if verification_requests.has_other_pages %}
+            <nav aria-label="Навигация по заявкам">
+                <ul class="pagination justify-content-center">
+                    {% if verification_requests.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Первая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ verification_requests.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Предыдущая</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Страница {{ verification_requests.number }} из {{ verification_requests.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if verification_requests.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ verification_requests.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Следующая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ verification_requests.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Последняя</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-shield-check fs-1 text-muted mb-3 d-block"></i>
+            <h4 class="text-muted">Нет заявок на верификацию</h4>
+            <p class="text-muted">
+                {% if status_filter == 'pending' %}
+                    Все заявки рассмотрены!
+                {% else %}
+                    Заявки с выбранными фильтрами не найдены.
+                {% endif %}
+            </p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

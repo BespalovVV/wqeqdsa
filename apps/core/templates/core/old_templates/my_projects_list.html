@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Мои проекты</title>
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <!-- Заголовок и действия -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Мои проекты</h1>
+        <div>
+            {% if user.is_authenticated %}
+                <a class="btn btn-success me-2" href="{% url 'core:project_create' %}">
+                    <i class="bi bi-plus-circle me-2"></i>Создать проект
+                </a>
+                {% if perms.core.can_moderate_projects %}
+                    <a class="btn btn-warning" href="{% url 'core:new_pending_projects_mod' %}">
+                        <i class="bi bi-shield-check me-2"></i>Модерация
+                    </a>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>Войдите, чтобы добавить проект
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Поиск и фильтры -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" name="search" value="{{ current_search|default:'' }}" placeholder="Поиск по названию проекта...">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" name="status">
+                        <option value="">Все статусы</option>
+                        {% for status_code, status_name in PROJECT_STATUS %}
+                            <option value="{{ status_code }}" {% if current_status == status_code %}selected{% endif %}>
+                                {{ status_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Найти</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ owned_projects|length }}</h3>
+                    <small>Организованных проектов</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3 class="mb-0">{{ part_projects|length }}</h3>
+                    <small>Проектов как участник</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Организованные проекты -->
+    {% if owned_projects %}
+        <div class="mb-5">
+            <h3 class="mb-4">
+                <i class="bi bi-person-gear me-2"></i>Организованные мной проекты
+                <span class="badge bg-primary">{{ owned_projects|length }}</span>
+            </h3>
+
+            {% for project in owned_projects %}
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="card-title mb-0">
+                                        <a href="{% url 'core:project_detail' project.id %}" class="text-decoration-none">
+                                            {{ project.project_name }}
+                                        </a>
+                                    </h5>
+                                    <span class="badge bg-info">{{ project.event_type }}</span>
+                                </div>
+
+                                <p class="text-muted mb-2">{{ project.project_info|truncatechars:120 }}</p>
+
+                                <div class="mb-2">
+                                    <small><strong>Направление:</strong> {{ project.direction_type }}</small>
+                                </div>
+
+                                {% if project.project_skills.all %}
+                                    <div class="mb-2">
+                                        {% for skill in project.project_skills.all %}
+                                            <span class="badge bg-secondary me-1">{{ skill.skill_name }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar-event me-1"></i>
+                                    {{ project.project_start|date:"d.m.Y" }} - {{ project.project_end|date:"d.m.Y" }}
+                                </small>
+                            </div>
+
+                            <div class="col-md-4 text-end">
+                                <div class="mb-2">
+                                    {% if project.project_status == 'pen' %}
+                                        <span class="badge bg-warning text-dark">{{ project.get_project_status_display }}</span>
+                                    {% elif project.project_status == 'acc' %}
+                                        <span class="badge bg-success">{{ project.get_project_status_display }}</span>
+                                    {% elif project.project_status == 'den' %}
+                                        <span class="badge bg-danger">{{ project.get_project_status_display }}</span>
+                                    {% elif project.project_status == 'recruitment' %}
+                                        <span class="badge bg-primary">{{ project.get_project_status_display }}</span>
+                                    {% elif project.project_status == 'team_formation' %}
+                                        <span class="badge bg-info">{{ project.get_project_status_display }}</span>
+                                    {% elif project.project_status == 'active_work' %}
+                                        <span class="badge bg-success">{{ project.get_project_status_display }}</span>
+                                    {% elif project.project_status == 'evaluation' %}
+                                        <span class="badge bg-warning">{{ project.get_project_status_display }}</span>
+                                    {% elif project.project_status == 'fin' %}
+                                        <span class="badge bg-secondary">{{ project.get_project_status_display }}</span>
+                                    {% else %}
+                                        <span class="badge bg-light text-dark">{{ project.get_project_status_display }}</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="btn-group-vertical w-100">
+                                    <a href="{% url 'core:project_detail' project.id %}" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-eye me-1"></i>Подробнее
+                                    </a>
+                                    <a href="{% url 'core:check_applicants_for_project' project.id %}" class="btn btn-outline-success btn-sm">
+                                        <i class="bi bi-people me-1"></i>Заявки
+                                    </a>
+                                    <a href="{% url 'core:look_participants_of_project' project.id %}" class="btn btn-outline-info btn-sm">
+                                        <i class="bi bi-person-check me-1"></i>Участники
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-4 mb-5">
+            <i class="bi bi-folder-x fs-1 text-muted mb-3 d-block"></i>
+            <h4 class="text-muted">Нет организованных проектов</h4>
+            <p class="text-muted">Создайте свой первый проект!</p>
+            <a href="{% url 'core:project_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Создать проект
+            </a>
+        </div>
+    {% endif %}
+
+    <!-- Проекты как участник -->
+    {% if part_projects %}
+        <div class="mb-5">
+            <h3 class="mb-4">
+                <i class="bi bi-people me-2"></i>Участвую в проектах
+                <span class="badge bg-success">{{ part_projects|length }}</span>
+            </h3>
+
+            {% for project in part_projects %}
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="card-title mb-0">
+                                        <a href="{% url 'core:project_detail' project.id %}" class="text-decoration-none">
+                                            {{ project.project_name }}
+                                        </a>
+                                    </h5>
+                                    <span class="badge bg-success">{{ project.event_type }}</span>
+                                </div>
+
+                                <p class="text-muted mb-2">{{ project.project_info|truncatechars:120 }}</p>
+
+                                <div class="mb-2">
+                                    <small><strong>Направление:</strong> {{ project.direction_type }}</small>
+                                </div>
+
+                                {% if project.project_skills.all %}
+                                    <div class="mb-2">
+                                        {% for skill in project.project_skills.all %}
+                                            <span class="badge bg-secondary me-1">{{ skill.skill_name }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                <div class="mb-2">
+                                    <small><strong>Организаторы:</strong>
+                                        {% for author in project.project_authors.all %}
+                                            <a href="{% url 'MyProfile:view_user_profile' author.id %}" class="text-decoration-none me-2">
+                                                {{ author.get_name }}
+                                            </a>
+                                        {% endfor %}
+                                    </small>
+                                </div>
+
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar-event me-1"></i>
+                                    {{ project.project_start|date:"d.m.Y" }} - {{ project.project_end|date:"d.m.Y" }}
+                                </small>
+                            </div>
+
+                            <div class="col-md-4 text-end">
+                                <div class="mb-2">
+                                    {% if project.project_status == 'pen' %}
+                                        <span class="badge bg-warning text-dark">{{ project.get_project_status_display }}</span>
+                                    {% elif project.project_status == 'acc' %}
+                                        <span class="badge bg-success">{{ project.get_project_status_display }}</span>
+                                    {% elif project.project_status == 'den' %}
+                                        <span class="badge bg-danger">{{ project.get_project_status_display }}</span>
+                                    {% elif project.project_status == 'recruitment' %}
+                                        <span class="badge bg-primary">{{ project.get_project_status_display }}</span>
+                                    {% elif project.project_status == 'team_formation' %}
+                                        <span class="badge bg-info">{{ project.get_project_status_display }}</span>
+                                    {% elif project.project_status == 'active_work' %}
+                                        <span class="badge bg-success">{{ project.get_project_status_display }}</span>
+                                    {% elif project.project_status == 'evaluation' %}
+                                        <span class="badge bg-warning">{{ project.get_project_status_display }}</span>
+                                    {% elif project.project_status == 'fin' %}
+                                        <span class="badge bg-secondary">{{ project.get_project_status_display }}</span>
+                                    {% else %}
+                                        <span class="badge bg-light text-dark">{{ project.get_project_status_display }}</span>
+                                    {% endif %}
+                                </div>
+
+                                <a href="{% url 'core:project_detail' project.id %}" class="btn btn-outline-primary btn-sm w-100">
+                                    <i class="bi bi-eye me-1"></i>Подробнее
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-4">
+            <i class="bi bi-person-x fs-1 text-muted mb-3 d-block"></i>
+            <h4 class="text-muted">Не участвуете в проектах</h4>
+            <p class="text-muted">Найдите интересные проекты для участия!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

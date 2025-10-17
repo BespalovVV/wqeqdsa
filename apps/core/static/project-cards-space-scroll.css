@@ -1,0 +1,7 @@
+.project-cards-space-scroll{
+    display:flex;
+    overflow: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    scroll-behavior: smooth;
+}

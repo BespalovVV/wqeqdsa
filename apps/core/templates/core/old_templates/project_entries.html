@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}
+    <title>Заявки на проект - {{ project.project_name }}</title>
+{% endblock %}
+{% block content %}
+    {% if user.is_authenticated %}
+        {% if is_author %}
+            <div class="container mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="text-primary">Заявки на проект "{{ project.project_name }}"</h1>
+                    <a class="btn btn-outline-secondary" href="{% url 'core:project_detail' project.id %}">
+                        <i class="bi bi-arrow-left me-2"></i>Вернуться к проекту
+                    </a>
+                </div>
+
+                {% if project_entries %}
+                    <!-- Статистика заявок -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-md-3">
+                                            <div class="text-warning fw-bold fs-4">{{ project_entries.paginator.count }}</div>
+                                            <small class="text-muted">Всего заявок</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="text-info fw-bold fs-4">
+                                                {% with pending_count=project_entries.object_list|length %}
+                                                    {{ pending_count }}
+                                                {% endwith %}
+                                            </div>
+                                            <small class="text-muted">На странице</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Список заявок -->
+                    <div class="row">
+                        {% for entry in project_entries %}
+                            <div class="col-12 mb-4">
+                                <div class="card shadow-sm">
+                                    <div class="card-body">
+                                        <div class="row align-items-center">
+                                            <!-- Информация о пользователе -->
+                                            <div class="col-md-3">
+                                                <h5 class="card-title mb-2">
+                                                    <a class="text-decoration-none text-primary"
+                                                       href="{% url 'MyProfile:view_user_profile' entry.user.id %}">
+                                                        <i class="bi bi-person-circle me-2"></i>{{ entry.user.get_name }}
+                                                    </a>
+                                                </h5>
+                                            </div>
+
+                                            <!-- Статус - выровнен вправо -->
+                                            <div class="col-md-2 text-end">
+                                                {% if entry.status == 'pen' %}
+                                                    <span class="badge bg-warning text-dark fs-6">{{ entry.get_status_display }}</span>
+                                                {% elif entry.status == 'acc' %}
+                                                    <span class="badge bg-success fs-6">{{ entry.get_status_display }}</span>
+                                                {% elif entry.status == 'den' %}
+                                                    <span class="badge bg-danger fs-6">{{ entry.get_status_display }}</span>
+                                                {% elif entry.status == 'kicked' %}
+                                                    <span class="badge bg-secondary fs-6">{{ entry.get_status_display }}</span>
+                                                {% endif %}
+                                            </div>
+
+                                            <!-- Даты - выровнены вправо -->
+                                            <div class="col-md-3 text-end">
+                                                <small class="text-muted d-block">
+                                                    <i class="bi bi-calendar-plus me-1"></i>
+                                                    Заявка: {{ entry.pub_date|date:"d.m.Y H:i" }}
+                                                </small>
+                                                <small class="text-muted d-block">
+                                                    <i class="bi bi-calendar-check me-1"></i>
+                                                    Изменен: {{ entry.status_changed_date|date:"d.m.Y H:i" }}
+                                                </small>
+                                            </div>
+
+                                            <!-- Действия - максимально справа -->
+                                            <div class="col-md-4 text-end">
+                                                {% if entry.status == 'pen' %}
+                                                    <a class="btn btn-success btn-sm me-1"
+                                                       href="{% url 'core:accept_or_deny_applicant' project.id entry.id 'accepted' %}">
+                                                        <i class="bi bi-check-circle me-1"></i>Принять
+                                                    </a>
+                                                    <a class="btn btn-danger btn-sm"
+                                                       href="{% url 'core:accept_or_deny_applicant' project.id entry.id 'denied' %}">
+                                                        <i class="bi bi-x-circle me-1"></i>Отклонить
+                                                    </a>
+                                                {% elif entry.status == 'acc' %}
+                                                    <a class="btn btn-warning btn-sm"
+                                                       href="{% url 'core:accept_or_deny_applicant' project.id entry.id 'kicked' %}">
+                                                        <i class="bi bi-person-dash me-1"></i>Исключить
+                                                    </a>
+                                                {% elif entry.status == 'den' %}
+                                                    <a class="btn btn-outline-success btn-sm"
+                                                       href="{% url 'core:accept_or_deny_applicant' project.id entry.id 'accepted' %}">
+                                                        <i class="bi bi-arrow-clockwise me-1"></i>Принять обратно
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Пагинация -->
+                    {% if project_entries.has_other_pages %}
+                        <nav aria-label="Навигация по заявкам">
+                            <ul class="pagination justify-content-center">
+                                {% if project_entries.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=1">Первая</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ project_entries.previous_page_number }}">Предыдущая</a>
+                                    </li>
+                                {% endif %}
+
+                                <li class="page-item active">
+                                    <span class="page-link">
+                                        Страница {{ project_entries.number }} из {{ project_entries.paginator.num_pages }}
+                                    </span>
+                                </li>
+
+                                {% if project_entries.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ project_entries.next_page_number }}">Следующая</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ project_entries.paginator.num_pages }}">Последняя</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    {% endif %}
+
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox fs-1 text-muted mb-3 d-block"></i>
+                        <h4 class="text-muted">Заявок пока нет</h4>
+                        <p class="text-muted">Пока никто не подал заявку на участие в вашем проекте.</p>
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="container mt-5">
+                <div class="alert alert-warning text-center">
+                    <i class="bi bi-exclamation-triangle fs-1 mb-3 d-block"></i>
+                    <h4>Доступ ограничен</h4>
+                    <p>Только автор проекта может просматривать заявки.</p>
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="container mt-5">
+            <div class="alert alert-info text-center">
+                <i class="bi bi-person-lock fs-1 mb-3 d-block"></i>
+                <h4>Требуется авторизация</h4>
+                <p>Войдите в систему, чтобы просматривать эту страницу.</p>
+                <a href="{% url 'login' %}" class="btn btn-primary">Войти</a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
